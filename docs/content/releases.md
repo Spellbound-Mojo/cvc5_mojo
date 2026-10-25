@@ -1,5 +1,45 @@
 # Release notes
 
+## 1.4.1.1 — 2026-10-25
+
+This source release targets **Mojo 1.2.0** and **APN Mojo 1.0.2**, with
+cvc5 unchanged at 1.4.1. Channel publication is pending. The published
+1.4.1.0 package still requires Mojo 1.1; use the
+[checkout setup](start/installation.md#work-from-a-checkout) for this revision.
+
+### Compatibility changes
+
+- Generated enum and handle hashing imports use `std.hash`, replacing
+  `std.hashlib` as required by [Mojo 1.2](https://mojolang.org/releases/v1.2.0/).
+- Plugin names explicitly cast the standard library's `c_char` pointer to
+  the raw binding's `Int8` view. The static string's storage and lifetime
+  remain the same.
+- The benchmark's compiled-loop inventory recognizes Mojo 1.2's generated
+  closure symbols. Helpers do not count as timing loops; missing, duplicate,
+  malformed, or unexpected loop entry points still fail the check.
+- APN 1.0.1's precompiled package requires Mojo `<1.2`. The checkout now
+  pins the published `apn_mojo==1.0.2` package from modular-community for all
+  three platforms. Pixi installs it directly; the temporary source bootstrap
+  and ARM CI's local APN build have been removed.
+
+The default test command now compiles one shared executable at O0 with
+assertions enabled. Every runnable Mojo test and documentation example uses
+that executable; unchanged reruns reuse it. C helpers build separately.
+Compiler rejection, alternate compiler settings and package import checks
+remain separate; see [development](contributing/development.md).
+
+On Linux x86-64 with the published APN 1.0.2 package, one shared executable
+passed all 366 translated upstream tests, 22 upstream examples, 35 documentation examples, 15 boundary contracts,
+the smoke and leak fixtures, 34 loader/thread scenarios, model sensitivity
+controls, and benchmark semantic checks. Ten expected compiler-rejection
+fixtures were excluded. Native Mojo 1.2 validation on ARM64 and macOS is
+still pending.
+
+The conda recipe targets Mojo `>=1.2.0,<1.3.0a0` and APN 1.0.2. ARM CI
+uses the published APN channel package. The recipe builds from
+[`v1.4.1.1`](https://github.com/Spellbound-Mojo/cvc5_mojo/releases/tag/v1.4.1.1).
+Channel publication follows recipe CI and maintainer approval.
+
 ## 1.4.1.0 — 2026-10-14
 
 The first release, published in the modular-community channel through

@@ -83,7 +83,7 @@ when Mojo destroys the value; see [ownership and errors](start/ownership.md).
 | Enums | All 14, with Python's member names and values. They print as Python's enums do. |
 | Numbers | Integers of any size are apn_mojo's `Integer`, and fractions are its `Rational`. |
 | Errors | A call that cvc5 rejects raises an `Error` whose message starts with `cvc5: `. |
-| Platforms | Linux x86-64, Linux ARM64, and macOS Apple Silicon with Mojo 1.1.0 and cvc5 1.4.1; [validation status](architecture/packaging.md#platform-validation). Native ARM and macOS execution checks are pending. |
+| Platforms | Linux x86-64, Linux ARM64, and macOS Apple Silicon with Mojo 1.2.0 and cvc5 1.4.1; [validation status](architecture/packaging.md#platform-validation). Native ARM and macOS execution checks are pending. |
 
 See [support and limitations](guides/status.md) for the details.
 

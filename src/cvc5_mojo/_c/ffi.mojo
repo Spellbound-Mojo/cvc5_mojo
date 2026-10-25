@@ -320,14 +320,26 @@ struct OwnedIterator[T: Copyable & Deinitable](Iterator, Movable):
 def trace(function: StaticString):
     """Record a call of the C function `function`: in a build with
     `-D CVC5_MOJO_TRACE=<file>`, append its name to that file. Without the
-    define this is empty and compiles away. Every generated raw method calls
-    it; `pixi run cvc5-tests` uses it to report which C functions cvc5's
-    translated tests and examples reach.
+    define this is empty and compiles away. The shared test build instead
+    defines `CVC5_MOJO_RUNTIME_TRACE` and takes its file path from the
+    `CVC5_MOJO_TRACE` environment variable, independently for each process.
+    Every generated raw method calls this; upstream tests use it to report
+    which C functions their fixtures reach.
 
     Args:
         function: The C function's name.
     """
-    comptime if is_defined[TRACE_DEFINE]():
+    comptime if is_defined["CVC5_MOJO_RUNTIME_TRACE"]():
+        # The shared test executable chooses a separate trace for each process.
+        # Ordinary library builds still compile away this entire branch.
+        var path = getenv(TRACE_DEFINE)
+        if path:
+            try:
+                with open(path, "a") as file:
+                    file.write(function, "\n")
+            except:
+                pass
+    comptime if is_defined[TRACE_DEFINE]() and not is_defined["CVC5_MOJO_RUNTIME_TRACE"]():
         try:
             with open(get_defined_string[TRACE_DEFINE](), "a") as file:
                 file.write(function, "\n")

@@ -1546,7 +1546,7 @@ def emit_module(model, cls, methods, version):
     if "abort(" in code:
         std.append("from std.os import abort")
     if "Hasher" in code:
-        std.append("from std.hashlib import Hasher")
+        std.append("from std.hash import Hasher")
     std += [line for line in manual.get("imports", []) if line not in std]
     head += std + ([""] if std else [])
     if cls != "Plugin":

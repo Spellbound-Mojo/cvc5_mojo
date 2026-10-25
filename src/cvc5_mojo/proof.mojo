@@ -4,7 +4,7 @@
 
 from std.memory import ArcPointer
 from std.os import abort
-from std.hashlib import Hasher
+from std.hash import Hasher
 
 from ._c.ffi import null, is_null
 from ._c.raw import CApiPtr, c_api, Cvc5Proof, Cvc5TermManager

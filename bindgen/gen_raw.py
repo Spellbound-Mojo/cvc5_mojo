@@ -405,7 +405,7 @@ def emit_mojo(snap, bound, excluded):
         '"""',
         "",
         "from std.ffi import OwnedDLHandle, _DLCallable, _get_global",
-    ] + (["from std.hashlib import Hasher"] if any(i["kind"] == "c_enum" for i in c_types.values()) else []) + [
+    ] + (["from std.hash import Hasher"] if any(i["kind"] == "c_enum" for i in c_types.values()) else []) + [
         "from std.memory import OwnedPointer",
         "from std.sys import align_of, size_of",
         "",

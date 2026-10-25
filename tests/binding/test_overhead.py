@@ -130,6 +130,28 @@ class OverheadEvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     loop_inventory(dict(returncode=returncode, stdout='\n'.join(lines)), language)
 
+    def test_shared_binary_keeps_other_module_symbols_separate(self):
+        lines = self.symbols('mojo')
+        other = '0000000000001000 0000000000000100 t statistics_overhead::execute[Int](Int),mode=0'
+        expected = loop_inventory(dict(returncode=0, stdout='\n'.join(lines)), 'mojo')
+        self.assertEqual(loop_inventory(dict(returncode=0, stdout='\n'.join(lines + [other])), 'mojo'), expected)
+        with self.assertRaises(ValueError):
+            loop_inventory(dict(returncode=0, stdout=other), 'mojo')
+
+    def test_mojo_closure_helpers_do_not_count_as_timing_loops(self):
+        lines = self.symbols('mojo')
+        helpers = [line + '_closure_0' for line in lines]
+        inspect = lambda rows: loop_inventory(dict(returncode=0, stdout='\n'.join(rows)), 'mojo')
+        self.assertEqual(inspect(helpers + lines), inspect(lines))
+        # A helper cannot stand in for a missing entry point or hide duplicates.
+        for invalid in (helpers, helpers + lines[:-1], helpers + lines + lines[:1],
+                        lines + [helpers[0].replace('mode=0', f'mode={len(MODES)}')],
+                        lines + [lines[0] + '_closure_unknown'],
+                        lines + [helpers[0].replace(' t ', ' D ')],
+                        lines + [helpers[0].replace('0000000000000145', '0000000000000000')]):
+            with self.subTest(invalid=invalid[-1:]), self.assertRaises(ValueError):
+                inspect(invalid)
+
 
 if __name__ == '__main__':
     unittest.main()

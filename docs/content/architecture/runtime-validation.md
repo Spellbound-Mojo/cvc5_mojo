@@ -146,9 +146,9 @@ pixi run --locked python scripts/check_runtime_loading.py --output .cache/runtim
 ```
 
 `--repetitions` controls fresh successful thread-start processes, and
-`--rounds` controls work per worker. The regular `runtime-test` task runs
-both import routes and assertion modes at O3; CI and the cvc5 update workflow
-also run O0. The ordinary smoke task still runs the same strengthened thread
+`--rounds` controls work per worker. The regular `runtime-test` task reuses the shared test executable at O0
+with assertions enabled. CI and the update workflow use the same build;
+the explicit command above still runs the additional compiler matrix. The ordinary smoke task still runs the same strengthened thread
 fixture once.
 
 ## Next step

@@ -3,6 +3,7 @@
 import contextlib
 import io
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import tomllib
@@ -76,9 +77,10 @@ class BumpTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             recipe = root / 'recipe.yaml'
-            recipe.write_text(bump.RECIPE.read_text().replace('version: "1.4.1.0"', 'version: "1.4.1.7"'))
+            recipe.write_text(re.sub(r'(?m)^  version: "[^"]+"$', '  version: "1.4.1.7"', bump.RECIPE.read_text()))
             manifest = root / 'pixi.toml'
-            manifest.write_text((config.ROOT / 'pixi.toml').read_text().replace('version = "1.4.1.0"', 'version = "1.4.1.7"'))
+            manifest.write_text(re.sub(r'(?m)^version = "[^"]+"$', 'version = "1.4.1.7"',
+                                       (config.ROOT / 'pixi.toml').read_text()))
             version_file = root / 'cvc5-version.toml'
             with (patch.object(config, 'ROOT', root), patch.object(config, 'pinned', return_value=current),
                   patch.object(config, 'VERSION_FILE', version_file), patch.object(bump, 'RECIPE', recipe),

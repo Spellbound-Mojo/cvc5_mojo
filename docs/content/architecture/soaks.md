@@ -14,9 +14,9 @@ regressions described in [verification](verification.md).
 ## Running with cached dependencies
 
 The `soak` task never calls `fetch`. It uses the installed Mojo environment,
-the apn_mojo package installed by Pixi, and the cached cvc5 libraries.
-Reports record the installed apn_mojo version, build, URL, and archive
-checksum, and hash its precompiled artifact alongside the workload inputs.
+the locked APN channel package, and the cached cvc5 libraries. Reports record
+APN's conda version, build, channel URL, and archive checksum. The precompiled
+artifact is hashed alongside the workload inputs.
 Each run requires a new output directory:
 
 ```sh

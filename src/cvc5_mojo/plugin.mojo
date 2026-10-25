@@ -167,7 +167,8 @@ def _plugin_getName[P: Plugin]() abi("C") -> CChars:
     comptime name = P.getName()
     # The raw layer spells C string results with a mutable pointer type;
     # cvc5 receives const char* and must never write the embedded literal.
-    return name.as_c_string_span().ptr().unsafe_mut_cast[True]().unsafe_origin_cast[MutUntrackedOrigin]()
+    # Mojo 1.2 uses c_char here; preserve the bytes in the raw Int8 view.
+    return name.as_c_string_span().ptr().unsafe_bitcast[Int8]().unsafe_mut_cast[True]().unsafe_origin_cast[MutUntrackedOrigin]()
 
 
 def _wire_plugin[P: Plugin](mut table: Cvc5Plugin, state: Ptr):

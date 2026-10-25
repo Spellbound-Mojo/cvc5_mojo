@@ -3,7 +3,7 @@
 """The cvc5 `Op` class, mirroring `cvc5.Op` of the Python base API."""
 
 from std.os import abort
-from std.hashlib import Hasher
+from std.hash import Hasher
 
 from ._c.ffi import to_string, null, is_null, checked_int_literal, to_c_size
 from ._c.raw import CApiPtr, c_api, Cvc5Op, Cvc5TermManager

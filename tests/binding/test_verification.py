@@ -18,7 +18,9 @@ class VerificationTests(unittest.TestCase):
         for _, command in combined:
             self.assertNotIn('fetch', command)
             self.assertNotIn('generate', command)
-        self.assertIn('upstream', dict(core))
+        self.assertIn('shared-tests', dict(core))
+        self.assertEqual(sum('scripts/run_tests.py' in command for _, command in core), 1)
+        self.assertFalse(any('mojo' in command for _, command in core))
         self.assertIn('sanitizers', dict(extended))
         self.assertEqual(extended[-1][0], 'overhead')
 

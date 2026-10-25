@@ -10,7 +10,7 @@ the checkout’s pinned toolchain and native library; it is the current way
 to consume the project before a published package is available. Keep the
 checkout for these steps, since the external application refers to its
 compiler environment and artifacts. That Pixi environment also supplies the
-released apn_mojo package, so it needs no extra import path.
+APN channel package installed by Pixi, so it needs no extra import path.
 
 ## Separate the application model from its test
 

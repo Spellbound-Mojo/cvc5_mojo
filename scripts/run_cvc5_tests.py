@@ -29,6 +29,7 @@ from pathlib import Path
 
 from docs_contract import ROOT
 from verify_docs_examples import precompile, run
+from shared_tests import from_environment
 from bindgen import config, report as coverage, translate
 
 
@@ -97,6 +98,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', default=str(ROOT / 'build' / 'cvc5-tests'), help='The report directory')
     parser.add_argument('--only', help='Run only test files whose name contains this text')
+    parser.add_argument('--compile-fail-only', action='store_true',
+                        help='Explicit additional compilations for compiler-rejection fixtures only')
     parser.add_argument('--test', action='append', default=[], metavar='MODULE.TEST',
                         help='Translate and run just this test and its compile-fail blocks; repeatable')
     parser.add_argument('--update-calls', action='store_true',
@@ -105,11 +108,14 @@ def main():
     parser.add_argument('--run-timeout', type=int, default=900, help='Seconds per test program')
     parser.add_argument('--jobs', type=int, default=2, help='Concurrent compilations')
     args = parser.parse_args()
+    suite = from_environment()
+    if suite and args.compile_fail_only:
+        parser.error('compiler-rejection checks require the standalone runner and additional compilations')
     folder = Path(args.output).resolve()
     (folder / 'bin').mkdir(parents=True, exist_ok=True)
     (folder / 'left_out').mkdir(exist_ok=True)
     (folder / 'trace').mkdir(exist_ok=True)
-    package, built = precompile(folder, args.compile_timeout)
+    package, built = (None, suite.record) if suite else precompile(folder, args.compile_timeout)
 
     translation = json.loads(config.TRANSLATION_FILE.read_text())
     comparisons = {translate.example_name(Path(name)): entry.get('model_output', [])
@@ -145,6 +151,15 @@ def main():
             path.write_text(entry['text'])
             tasks.append(('left-out test' if selector in exclusions else 'selected test', selector, path))
     tasks = [t for t in tasks if not args.only or args.only in t[1]]
+    if args.compile_fail_only:
+        tasks = [t for t in tasks if t[0] == 'compile-fail' or
+                 (t[0] == 'left-out test' and exclusions[t[1]]['phase'] == 'compile')]
+    excluded = []
+    if suite:
+        excluded = [t for t in tasks if t[0] == 'compile-fail' or
+                    (t[0] == 'left-out test' and exclusions[t[1]]['phase'] == 'compile')]
+        tasks = [t for t in tasks if t not in excluded]
+        print(f'{len(excluded)} compiler-rejection fixtures excluded from the single-build run', flush=True)
     assert tasks, 'No matching tests'
 
     def outcome(kind, name, executed):
@@ -174,7 +189,11 @@ def main():
         trace.unlink(missing_ok=True)
         build = ['mojo', 'build', '-D', f'CVC5_MOJO_TRACE={trace}', '-I', str(package), str(path),
                  '-o', str(binary)]
-        compiled = run(build, args.compile_timeout)
+        if suite:
+            case = name if kind == 'selected test' else path.relative_to(ROOT).as_posix()
+            compiled = suite.launcher(case, binary, trace=trace)
+        else:
+            compiled = run(build, args.compile_timeout)
         executed = run([str(binary)], args.run_timeout) if compiled['returncode'] == 0 and kind != 'compile-fail' else None
         passed, why = outcome(kind, name, executed)
         expected = None
@@ -206,11 +225,12 @@ def main():
     stale += [f'overrides.toml [examples] "{r["name"]}" is stale: it prints what Python prints; delete the entry'
               for r in records if r['kind'] == 'left-out example' and r['passed']]
     stale += translation['stale']
-    (folder / 'report.json').write_text(json.dumps(dict(failed=failed, stale=stale, package=built, records=records),
+    (folder / 'report.json').write_text(json.dumps(dict(failed=failed, stale=stale, package=built, records=records,
+                                                   excluded_compile_tests=[t[1] for t in excluded]),
                                                    indent=2))
     for problem in stale:
         print(problem, flush=True)
-    targeted = bool(args.only or args.test)
+    targeted = bool(args.only or args.test or args.compile_fail_only)
     if (args.update_calls or not targeted) and not failed and not stale:
         calls = record_calls(records, translation['cvc5'], extend=targeted,
                              reachable=coverage.public_c_functions(json.loads(config.SNAPSHOT_FILE.read_text())))

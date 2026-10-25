@@ -3,7 +3,7 @@
 """The cvc5 `Term` class, mirroring `cvc5.Term` of the Python base API."""
 
 from std.os import abort
-from std.hashlib import Hasher
+from std.hash import Hasher
 from ._c.ffi import unescape_smt_string
 
 from apn_mojo import Integer, Rational

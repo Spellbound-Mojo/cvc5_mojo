@@ -47,7 +47,10 @@ def stop(process):
     process.wait(timeout=5)
 
 
-def run(cmd, timeout, *, env=None, cwd=ROOT):
+def run(cmd, timeout, *, env=None, cwd=ROOT, stderr_limit=4000):
+    if (os.environ.get('CVC5_MOJO_TEST_BINARY') and Path(cmd[0]).name == 'mojo'
+            and any(part in ('build', 'precompile', 'run') for part in cmd[1:])):
+        raise RuntimeError('A second Mojo compilation is forbidden in the shared test run: ' + str(cmd))
     start = time.monotonic()
     if _cancelled.is_set():
         raise KeyboardInterrupt
@@ -71,7 +74,7 @@ def run(cmd, timeout, *, env=None, cwd=ROOT):
         stop(proc)
         with _lock:
             _active.discard(proc)
-    return dict(returncode=code, stdout=stdout, stderr=stderr[-4000:],
+    return dict(returncode=code, stdout=stdout, stderr=stderr if stderr_limit is None else stderr[-stderr_limit:],
                 seconds=round(time.monotonic() - start, 1))
 
 
@@ -125,9 +128,13 @@ def main():
         (folder / 'report.json').write_text(json.dumps(dict(passed=passed, records=records), indent=2))
         return not passed
 
-    package, built = precompile(folder, args.compile_timeout)
+    from shared_tests import from_environment, OPTIMIZATION
+    suite = from_environment()
+    package, built = (None, suite.record) if suite else precompile(folder, args.compile_timeout)
 
-    tasks = [(path, route, level) for path in selected for route in ('source', 'package') for level in (0, 3)]
+    tasks = [(path, route, level) for path in selected
+             for route in (('source',) if suite else ('source', 'package'))
+             for level in ((OPTIMIZATION,) if suite else (0, 3))]
 
     def execute(task):
         path, route, level = task
@@ -148,7 +155,7 @@ def main():
                 env = dict(os.environ, CVC5_MOJO_LIBRARY=str(library))
                 assert not cwd.is_relative_to(ROOT)
                 assert not (cwd / 'third_party/cvc5/lib' / library.name).exists()
-            compiled = run(['mojo', 'build', '--Werror', f'-O{level}', '-I', include, str(source), '-o', str(binary)],
+            compiled = suite.launcher(path, binary) if suite else run(['mojo', 'build', '--Werror', f'-O{level}', '-I', include, str(source), '-o', str(binary)],
                            args.compile_timeout, cwd=cwd, env=env)
             executed = run([str(binary)], args.run_timeout, cwd=cwd, env=env) if compiled['returncode'] == 0 else None
         passed = bool(executed) and executed['returncode'] == 0 and executed['stdout'] == selected[path]['stdout']

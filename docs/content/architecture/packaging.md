@@ -4,6 +4,11 @@ Version **1.4.1.0** is published in the
 [modular-community conda channel](https://prefix.dev/channels/modular-community/packages/cvc5_mojo)
 for linux-64, linux-aarch64, and osx-arm64; see [publication](#publication).
 
+The recipe targets source release **1.4.1.1** with Mojo 1.2.0 and the
+published APN Mojo 1.0.2 channel package. Channel publication is pending
+recipe CI and maintainer approval. The 1.4.1.0 platform
+results below describe the earlier release.
+
 ## Channel and recipe
 
 `recipes/cvc5_mojo/recipe.yaml` targets **linux-64, linux-aarch64, and osx-arm64**. It
@@ -13,9 +18,9 @@ Intel Macs and 32-bit ARM builds are skipped.
 The [installation guide](../start/installation.md#install-the-package)
 lists the consumer commands.
 
-- **Compiler.** Build and host environments use Mojo 1.1.0. The run
+- **Compiler.** Build and host environments use Mojo 1.2.0. The run
   requirement, `pin_compatible('mojo-compiler', upper_bound='x.x')`,
-  renders as `>=1.1.0,<1.2.0a0`: any Mojo 1.1 patch release. A precompiled
+  renders as `>=1.2.0,<1.3.0a0`: any Mojo 1.2 patch release. A precompiled
   `.mojoc` is tied to its compiler's minor version, so a new Mojo minor
   needs a new build.
 - **Package format.** The precompiled module is installed at
@@ -36,7 +41,7 @@ The version is cvc5's version followed by a bindings revision:
 `pixi.toml` and the recipe use the same version. An upstream `bump` moves
 both to the new cvc5 version with revision zero.
 
-The recipe builds from the tag `v${{ version }}`, currently `v1.4.1.0`, of
+The recipe builds from the tag `v${{ version }}`, for the `v1.4.1.1` release, of
 [Spellbound-Mojo/cvc5_mojo](https://github.com/Spellbound-Mojo/cvc5_mojo).
 For each release, before submitting the recipe:
 
@@ -55,11 +60,12 @@ Do not submit that local-source recipe to the channel.
 ## apn_mojo
 
 The [base API](layers.md#base-api) takes and returns apn_mojo's `Integer`
-and `Rational`. Version 1.0.1 is
-[published on modular-community](https://prefix.dev/channels/modular-community/packages/apn_mojo).
-The recipe requires it in build, host, and run environments. The checkout
-installs it through Pixi, and `pixi.lock` records the build and checksum.
-Update the recipe and Pixi pins together when upgrading.
+and `Rational`. The recipe requires version 1.0.2 in build, host, and run
+environments. Version 1.0.2 is published for linux-64, linux-aarch64, and
+osx-arm64 with a `mojo-compiler >=1.2.0,<1.3.0a0` dependency. Local builds and
+ARM CI resolve it directly from modular-community. The checkout uses the
+same version through `pixi.toml` and `pixi.lock`; no APN source build or local
+channel is needed.
 
 ## Bundling libcvc5
 

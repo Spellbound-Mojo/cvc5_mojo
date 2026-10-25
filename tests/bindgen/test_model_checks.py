@@ -4,10 +4,11 @@ import sys
 import tempfile
 import unittest
 
-from bindgen import config, translate
+from bindgen import config
 
 sys.path.insert(0, str(config.ROOT / 'scripts'))
-from verify_docs_examples import precompile, run
+from verify_docs_examples import run
+from shared_tests import from_environment
 
 
 class ModelCheckControls(unittest.TestCase):
@@ -16,25 +17,13 @@ class ModelCheckControls(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.folder = Path(cls.tmp.name)
-        cls.package, _ = precompile(cls.folder, 180)
+        cls.suite = from_environment()
+        if cls.suite is None:
+            raise unittest.SkipTest('Use pixi run generator-tests to run model controls from the shared executable')
 
-    def check(self, name, helper, expected_error=None):
-        source = self.folder / f'{name}.mojo'
+    def check(self, name, expected_error=None):
         binary = self.folder / name
-        source.write_text('''from std.testing import assert_true
-from cvc5_mojo import Kind, Solver, Result, Term, TermManager
-
-''' + helper + '''
-def main() raises:
-    var tm = TermManager()
-    var solver = Solver(tm)
-    solver.setOption("produce-models", "true")
-    var x = tm.mkConst(tm.getBooleanSort(), "x")
-    solver.assertFormula(x)
-    assert_true(_checked_sat(solver).isSat())
-    assert_true(_checked_value(solver, x).getBooleanValue())
-''')
-        compiled = run(['mojo', 'build', '-I', str(self.package), str(source), '-o', str(binary)], 180)
+        compiled = self.suite.launcher('model/' + name, binary)
         self.assertEqual(compiled['returncode'], 0, compiled['stderr'])
         executed = run([str(binary)], 30)
         if expected_error is None:
@@ -45,16 +34,13 @@ def main() raises:
             self.assertIn(expected_error, executed['stdout'] + executed['stderr'])
 
     def test_correct_model_passes(self):
-        self.check('correct', translate.SUPPORT['model'])
+        self.check('correct')
 
     def test_false_assertion_evaluation_fails(self):
-        helper = translate.SUPPORT['model'].replace('solver.getValue(assertion).getBooleanValue()', 'False')
-        self.check('false_assertion', helper, 'model violates an assertion')
+        self.check('false_assertion', 'model violates an assertion')
 
     def test_wrong_model_value_of_the_same_sort_fails(self):
-        helper = translate.SUPPORT['model'].replace('var value = solver.getValue(term)',
-                                                   'var value = solver.getTermManager().mkBoolean(False)')
-        self.check('wrong_value', helper, 'model value disagrees with the evaluated term')
+        self.check('wrong_value', 'model value disagrees with the evaluated term')
 
 
 if __name__ == '__main__':

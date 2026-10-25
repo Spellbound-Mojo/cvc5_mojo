@@ -7,7 +7,6 @@ import argparse
 import json
 from pathlib import Path
 import sys
-import tomllib
 
 from verify_docs_examples import run
 from run_soak_tests import fingerprint
@@ -16,10 +15,6 @@ from bindgen import config
 
 def gates(tier, folder, jobs):
     python = sys.executable
-    # Reuse the manifest's standalone build/run command, without invoking its
-    # Pixi fetch dependency. Running this fixture through Mojo's JIT would mask
-    # growth by reusing memory released by the compiler.
-    leak_command = tomllib.loads((config.ROOT / 'pixi.toml').read_text())['tasks']['leaks']['cmd']
 
     def script(name, *args):
         return [python, 'scripts/' + name + '.py', *map(str, args)]
@@ -30,15 +25,7 @@ def gates(tier, folder, jobs):
     core = [
         ('snapshot', [python, '-m', 'bindgen.snapshot', '--check']),
         *[(name, [python, '-m', 'bindgen.' + name]) for name in ('enums', 'gen_raw', 'gen_api', 'translate')],
-        *[(name + '-unit', [python, '-m', 'unittest', 'discover', '-s', 'tests/' + name, '-v'])
-          for name in ('bindgen', 'binding', 'soak')],
-        ('contracts', script('run_contract_tests', '--optimization', '0,3', '--jobs', jobs, '--output', output('contracts'))),
-        ('runtime', script('check_runtime_loading', '--optimization', '0,3', '--jobs', jobs, '--output', output('runtime'))),
-        *[(name, ['mojo', 'run', '-I', 'src', f'tests/smoke/test_{name}.mojo'])
-          for name in ('raw', 'api', 'smoke', 'lifetimes', 'threads')],
-        ('leaks', ['bash', '-c', leak_command]),
-        ('upstream', script('run_cvc5_tests', '--jobs', jobs, '--output', output('upstream'))),
-        ('docs-examples', script('verify_docs_examples', '--jobs', jobs, '--output', output('docs-examples'))),
+        ('shared-tests', script('run_tests', '--jobs', jobs, '--output', output('tests'))),
         ('docs', [str(config.ROOT / '.pixi/envs/docs/bin/python'), 'scripts/check_docs.py']),
     ]
     extended = [

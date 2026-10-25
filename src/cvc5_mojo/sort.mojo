@@ -3,7 +3,7 @@
 """The cvc5 `Sort` class, mirroring `cvc5.Sort` of the Python base API."""
 
 from std.os import abort
-from std.hashlib import Hasher
+from std.hash import Hasher
 
 from apn_mojo import Integer
 from ._c.ffi import to_string, null, is_null

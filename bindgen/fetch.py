@@ -11,7 +11,7 @@ Artifacts pinned by sha256 in cvc5-version.toml:
 
 Each directory carries a stamp with the artifact's sha256, so a pin change
 refetches automatically and an unchanged pin is a no-op. Pixi installs the
-published apn_mojo dependency separately, using pixi.toml and pixi.lock.
+locked apn_mojo channel package separately.
 
 Usage: python -m bindgen.fetch
 """

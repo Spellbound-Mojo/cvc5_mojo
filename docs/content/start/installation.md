@@ -5,14 +5,18 @@
 | Item | Requirement |
 |---|---|
 | Platform | Linux x86-64 (`linux-64`), Linux ARM64 (`linux-aarch64`), or macOS 15+ Apple Silicon (`osx-arm64`); see [platform validation](../architecture/packaging.md#platform-validation) |
-| Compiler | Mojo 1.1.0, pinned through Pixi |
-| Exact numbers | apn_mojo 1.0.1, installed by Pixi from the modular-community channel |
+| Compiler | Mojo 1.2.0 in the checkout, pinned through Pixi |
+| Exact numbers | APN Mojo 1.0.2 from modular-community, pinned through Pixi |
 | Solver | cvc5 1.4.1, the matching official shared build: included in the package, and downloaded and checked against its sha256 in a checkout |
 | Tools | [Pixi](https://pixi.sh), which installs Mojo, and in a checkout also Python and a C compiler |
 
+The Mojo 1.2 upgrade is source release **1.4.1.1**. Use a checkout
+until its channel package is published. The existing channel
+package below still uses Mojo 1.1.0.
+
 ## Install the package
 
-Version **1.4.1.0** is published in the
+Version **1.4.1.0**, for **Mojo 1.1.0**, is published in the
 [modular-community channel](https://prefix.dev/channels/modular-community/packages/cvc5_mojo).
 Create a consumer project with the release platforms and all three
 channels, then install the bindings and the tested compiler:
@@ -63,7 +67,7 @@ keeps every dependency at the version in `pixi.lock`, as CI does.
 source archive and checks both against the sha256 values in
 `cvc5-version.toml`. It then regenerates every generated file. These cvc5
 downloads go to `third_party/`, which Git ignores. Pixi installs
-[apn_mojo](#big-numbers-apn_mojo) as a precompiled package in the environment.
+[APN Mojo](#big-numbers-apn_mojo) from the locked channel package.
 
 ## Import from source
 
@@ -96,19 +100,20 @@ number library for Mojo. For example, `term.getIntegerValue() == 2**70`
 compares exactly. Import the types with `from apn_mojo import Integer,
 Rational`.
 
-[apn_mojo 1.0.1](https://prefix.dev/channels/modular-community/packages/apn_mojo)
-is available from `https://repo.prefix.dev/modular-community`. The project's
-`pixi.toml` includes that channel and pins the package version.
-`pixi install --locked` installs the build recorded in `pixi.lock`, including its archive
-checksum. The published package supports Mojo 1.1.x; this project continues
-to pin Mojo 1.1.0.
+APN Mojo 1.0.2 is published on modular-community for all three supported
+platforms and requires Mojo 1.2. The checkout pins `apn_mojo==1.0.2` in
+`pixi.toml`; `pixi.lock` records each platform's package and checksum.
+Install it with the other dependencies:
 
-After updating an existing checkout, run `pixi install --locked` again.
-Remove `-I third_party/apn_mojo` from any local build commands so an old
-preview artifact cannot override the installed package. The old source
-archive pin and `APN_MOJO_TOKEN` are no longer used. See the
-[APN Mojo documentation](https://spellbound-mojo.github.io/apn_mojo/) for
-the number types themselves.
+```sh
+pixi install --locked
+```
+
+No extra APN import path is needed. Remove old `-I third_party/apn_mojo`
+overrides so they cannot shadow the installed package. Test reports record
+the installed conda build and hash the precompiled artifact.
+See the [APN Mojo documentation](https://spellbound-mojo.github.io/apn_mojo/)
+for the number types themselves.
 
 ## Where the library is found
 

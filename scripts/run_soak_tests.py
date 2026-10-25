@@ -115,6 +115,19 @@ def build_workload(folder, route, source='tests/soak/workloads.mojo', *,
     inputs += list((ROOT / 'scripts').glob('*soak*.py')) + list((ROOT / 'scripts').glob('*batch*.py'))
     inputs += [ROOT / source, ROOT / 'tests/smoke/memory_support.mojo', *required, *extra_inputs]
     input_hashes = fingerprint(inputs)
+    from shared_tests import from_environment
+    suite = from_environment()
+    if suite:
+        trace = None
+        for define in defines:
+            key, separator, value = define.partition('=')
+            if key != 'CVC5_MOJO_TRACE' or not separator:
+                raise ValueError('Shared test executable cannot change compiler define: ' + define)
+            trace = value
+        binary = folder / Path(source).stem
+        compiled = suite.launcher(source, binary, trace=trace)
+        (folder / 'build.json').write_text(json.dumps(compiled, indent=2) + '\n')
+        return binary, input_hashes
     package_record = None
     include = 'src'
     if route == 'package':
@@ -160,11 +173,16 @@ def monitor(command, folder, name, timeout, memory_cap_mib, *, env_overrides=Non
 
 
 def provenance(binary, input_hashes):
+    from shared_tests import from_environment
+    suite = from_environment()
     quota = Path('/sys/fs/cgroup/cpu.max')
     cpu_info = Path('/proc/cpuinfo')
     model = next((line.partition(':')[2].strip() for line in cpu_info.read_text().splitlines()
                   if line.startswith('model name')), None) if cpu_info.exists() else None
     return dict(versions=dict(cvc5=config.pinned(), apn=config.apn_installed(), mojo=run(['mojo', '--version'], 20)),
+                shared_test_build=(dict(binary=str(suite.binary), sha256=suite.record['sha256'],
+                                        optimization=suite.record['optimization'], assertions=suite.record['assertions'],
+                                        purpose='semantic checks only; not a performance baseline') if suite else None),
                 machine=dict(platform=platform.platform(), cpu_model=model, cpu_count=os.cpu_count(),
                              available_cpus=len(os.sched_getaffinity(0)),
                              cpu_quota=quota.read_text().strip() if quota.exists() else None),

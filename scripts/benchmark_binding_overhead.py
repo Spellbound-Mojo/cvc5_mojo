@@ -38,6 +38,7 @@ def loop_inventory(result, language):
     This verifies compiled entry-point coverage, not instructions or timing
     quality. Equivalent C bodies may have the same address. Mojo decimal-copy
     deliberately shares one helper-level control between raw and public.
+    Mojo 1.2 closure helpers are ignored; every real entry point is still required.
     """
     if language not in ('c', 'mojo'):
         raise ValueError('unknown fixture language')
@@ -49,7 +50,9 @@ def loop_inventory(result, language):
     entries = {}
     prefix = 'execute_' if language == 'c' else 'overhead::execute'
     for line in result['stdout'].splitlines():
-        if prefix not in line:
+        # A shared executable also contains statistics_overhead::execute.
+        # Match the symbol's start, not another module's suffix.
+        if not re.search(r'(?:^|\s)' + re.escape(prefix), line):
             continue
         parsed = re.fullmatch(r'([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([tT])\s+(.+)', line)
         if not parsed or int(parsed[2], 16) == 0:
@@ -59,8 +62,10 @@ def loop_inventory(result, language):
             specialization = re.fullmatch(r'execute_(\d+)', symbol)
             key = ('c', int(specialization[1])) if specialization else None
         else:
-            specialization = re.fullmatch(r'overhead::execute\[.+\]\(.+\),raw=(true|false),mode=(\d+)', symbol)
+            specialization = re.fullmatch(r'overhead::execute\[.+\]\(.+\),raw=(true|false),mode=(\d+)(_closure_\d+)?', symbol)
             key = (('raw' if specialization[1] == 'true' else 'public'), int(specialization[2])) if specialization else None
+            if specialization and specialization[3] and key in expected:
+                continue
         if key not in expected or key in entries:
             raise ValueError('unexpected or duplicate timing specialization: ' + symbol)
         entries[key] = dict(layer=key[0], mode=MODES[key[1]], symbol=symbol,
@@ -71,9 +76,12 @@ def loop_inventory(result, language):
 
 
 def inspect_loops(binary, language):
-    command = ['nm', '-S', '--defined-only', str(binary)]
+    from shared_tests import from_environment
+    suite = from_environment() if language == 'mojo' else None
+    executable = suite.binary if suite else binary
+    command = ['nm', '-S', '--defined-only', str(executable)]
     inspected = dict(command=command, **run(command, 30))
-    record = dict(binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(), inspection=inspected)
+    record = dict(binary_sha256=hashlib.sha256(executable.read_bytes()).hexdigest(), inspection=inspected)
     try:
         record.update(entries=loop_inventory(inspected, language), passed=True)
     except ValueError as error:

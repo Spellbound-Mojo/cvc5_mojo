@@ -1,6 +1,6 @@
 [workspace]
 name = "cvc5_mojo"
-version = "1.4.1.0"
+version = "1.4.1.1"
 description = "Mojo bindings for the cvc5 SMT solver, generated from cvc5 releases; mirrors the cvc5 Python base API"
 authors = ["Anatoly Vitold Stankyavichyus <anatolyvitold@outlook.com>"]
 license = "Apache-2.0 WITH LLVM-exception"
@@ -21,13 +21,13 @@ api-diff = { cmd = "python -m bindgen.diff", description = "Markdown summary of 
 bump = { cmd = "python -m bindgen.bump", description = "Move the pin to the latest (or given) cvc5 release" }
 
 # Tests and packaging.
-smoke = { cmd = "mojo run -I src tests/smoke/test_raw.mojo && mojo run -I src tests/smoke/test_api.mojo && mojo run -I src tests/smoke/test_smoke.mojo && mojo run -I src tests/smoke/test_lifetimes.mojo && mojo run -I src tests/smoke/test_threads.mojo", depends-on = ["fetch"] }
-# Built, not `mojo run`: under the JIT, cvc5 reuses memory the compiler freed and hides growth.
-leaks = { cmd = "mkdir -p build && mojo build -I src tests/smoke/test_leaks.mojo -o build/test_leaks && build/test_leaks", depends-on = ["fetch"], description = "Leak test: wrappers release every cvc5 reference they take" }
-cvc5-tests = { cmd = "python scripts/run_cvc5_tests.py", depends-on = ["fetch"], description = "Build and run cvc5's unit tests and examples, translated to Mojo; the examples must print what Python prints" }
-generator-tests = { cmd = "python -m unittest discover -s tests/bindgen -v", depends-on = ["fetch"], description = "Generator mutation and negative-test classification regressions" }
-contracts = { cmd = "python scripts/run_contract_tests.py", depends-on = ["fetch"], description = "String, formatting, null, integer, retention, ownership, return-conversion, compound FFI and seeded sequence regressions across import and assertion modes" }
-runtime-test = { cmd = "python scripts/check_runtime_loading.py", depends-on = ["fetch"], description = "Loading failures, initialization cleanup and independent-thread error isolation across import and assertion modes" }
+test-build = { cmd = "python scripts/run_tests.py --build-only", description = "Build one shared Mojo test executable; reuse it when inputs match" }
+smoke = { cmd = "python scripts/run_tests.py --suite smoke", description = "Run smoke tests from the shared executable" }
+leaks = { cmd = "python scripts/run_tests.py --suite leaks", description = "Run the standalone leak fixture from the shared executable" }
+cvc5-tests = { cmd = "python scripts/run_tests.py --suite cvc5-tests", description = "Run translated upstream tests and output comparisons from the shared executable" }
+generator-tests = { cmd = "python scripts/run_tests.py --suite generator-tests", description = "Generator regressions, including model controls in the shared executable" }
+contracts = { cmd = "python scripts/run_tests.py --suite contracts", description = "Run every boundary contract from the shared executable" }
+runtime-test = { cmd = "python scripts/run_tests.py --suite runtime-test", description = "Run loader failures and thread isolation from the shared executable" }
 soak = { cmd = "python scripts/run_soak_tests.py", description = "CAS-style soaks using cached dependencies; requires --output and does not fetch" }
 batch-benchmark = { cmd = "python scripts/benchmark_solver_batches.py", description = "Sequential solver recycling benchmark using cached dependencies; requires --output" }
 matched-controls = { cmd = "python scripts/run_matched_controls.py", description = "Matched C/raw/public binding controls using cached dependencies; requires --output" }
@@ -36,13 +36,13 @@ binding-check = { cmd = "python -m unittest discover -s tests/binding -v", descr
 verify-binding = { cmd = "python scripts/verify_binding.py", description = "Core or extended binding verification from cached dependencies; requires a fresh --output" }
 sanitizers = { cmd = "python scripts/check_sanitizers.py", description = "ASan/LSan sensitivity controls and binding contracts using cached dependencies; requires --output" }
 soak-check = { cmd = "python -m unittest discover -s tests/soak -v", description = "Soak memory-trend and checkpoint analysis regressions" }
-test = { depends-on = ["check-api", "generator-tests", "soak-check", "binding-check", "smoke", "leaks", "contracts", "runtime-test", "cvc5-tests"] }
-package = "mkdir -p build && mojo precompile src/cvc5_mojo -o build/cvc5_mojo.mojoc"
-docs-test = { cmd = "python scripts/verify_docs_examples.py", depends-on = ["fetch"], description = "Build and run every documentation example on both import routes" }
+test = { cmd = "python scripts/run_tests.py", description = "One Mojo build for all runnable tests and docs examples; cached dependencies required" }
+package = { cmd = "mkdir -p build && mojo precompile --Werror src/cvc5_mojo -o build/cvc5_mojo.mojoc" }
+docs-test = { cmd = "python scripts/run_tests.py --suite docs-test", description = "Run every documentation example from the shared executable" }
 
 [dependencies]
-mojo = "==1.1.0"
-apn_mojo = "==1.0.1"
+mojo = "==1.2.0"
+apn_mojo = "==1.0.2"
 python = ">=3.11"
 c-compiler = "*"
 llvm-tools = ">=20,<23"

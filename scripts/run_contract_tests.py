@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from verify_docs_examples import precompile, run
+from shared_tests import from_environment, OPTIMIZATION
 from run_soak_tests import fingerprint
 from run_matched_controls import libraries
 from bindgen import config, gen_api
@@ -249,7 +250,7 @@ def main():
     parser.add_argument('--output', default='build/contracts')
     parser.add_argument('--jobs', type=int, default=2)
     parser.add_argument('--only', help='Comma-separated substrings selecting contract fixtures')
-    parser.add_argument('--optimization', default='3', help='Comma-separated optimization levels: 0,1,3')
+    parser.add_argument('--optimization', help='Comma-separated levels: 0,1,3; default 0 for the shared suite, otherwise 3')
     parser.add_argument('--sanitize', choices=('address',), help='Instrument Mojo; cached native libraries remain uninstrumented')
     parser.add_argument('--ownership-iterations', type=int, default=0,
                         help='Repeat borrowed-owner/exception graphs without tracing; zero enables semantic reference accounting')
@@ -259,6 +260,10 @@ def main():
     parser.add_argument('--sequence-steps', type=int, default=128, help='Generated operations after mandatory boundary cases')
     parser.add_argument('--sequence-input', help='Replay a saved sequence instead of generating seeds')
     args = parser.parse_args()
+    suite = from_environment()
+    args.optimization = args.optimization or (str(OPTIMIZATION) if suite else '3')
+    if suite and (args.sanitize or args.optimization != str(OPTIMIZATION)):
+        parser.error('the shared executable has one configuration; use the standalone runner for other compiler settings')
     levels = [int(n) for n in args.optimization.split(',')]
     if not levels or len(set(levels)) != len(levels) or any(n not in (0, 1, 3) for n in levels):
         parser.error('optimization levels must be 0, 1 or 3 without duplicates')
@@ -271,10 +276,13 @@ def main():
         parser.error('sequence seeds must be unique')
     folder = Path(args.output).resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    package, built = precompile(folder, 300)
+    package, built = (None, suite.record) if suite else precompile(folder, 300)
+    if suite:
+        levels = [OPTIMIZATION]
     filters = args.only.split(',') if args.only else []
     tasks = [(name, route, assertions, level) for name in PROGRAMS if not filters or any(word in name for word in filters)
-             for route in ('source', 'package') for assertions in (False, True) for level in levels]
+             for route in (('source',) if suite else ('source', 'package'))
+             for assertions in ((True,) if suite else (False, True)) for level in levels]
     if not tasks:
         raise SystemExit('No matching contract tests')
     controls = {}
@@ -367,7 +375,7 @@ def main():
         if traced:
             trace.unlink(missing_ok=True)
             flags += ['-D', 'CVC5_MOJO_TRACE=' + str(trace)]
-        compiled = run(['mojo', 'build', '--Werror', f'-O{level}', *flags,
+        compiled = suite.launcher(source, binary, trace=trace if traced else None) if suite else run(['mojo', 'build', '--Werror', f'-O{level}', *flags,
                         '-I', 'src' if route == 'source' else str(package),
                         source, '-o', str(binary)], 600)
         arguments = [str(args.ownership_iterations)] if name == 'ownership' and args.ownership_iterations else []

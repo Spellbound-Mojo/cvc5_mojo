@@ -9,6 +9,7 @@ import tempfile
 
 from docs_contract import ROOT
 from verify_docs_examples import precompile, run
+from shared_tests import from_environment, OPTIMIZATION
 from run_soak_tests import fingerprint
 from run_matched_controls import libraries
 from bindgen import c_headers, config, gen_raw
@@ -128,12 +129,17 @@ def build_fixtures(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', default='build/runtime-loading')
-    parser.add_argument('--optimization', default='3', help='Comma-separated 0,3')
-    parser.add_argument('--route', choices=('source', 'package', 'both'), default='both')
+    parser.add_argument('--optimization', help='Comma-separated 0,3; default 0 for the shared suite, otherwise 3')
+    parser.add_argument('--route', choices=('source', 'package', 'both'))
     parser.add_argument('--jobs', type=int, default=2)
     parser.add_argument('--repetitions', type=int, default=3, help='Fresh successful thread-start processes per build')
     parser.add_argument('--rounds', type=int, default=50, help='Error/recovery rounds per thread')
     args = parser.parse_args()
+    suite = from_environment()
+    args.optimization = args.optimization or (str(OPTIMIZATION) if suite else '3')
+    args.route = args.route or ('source' if suite else 'both')
+    if suite and (args.optimization != str(OPTIMIZATION) or args.route != 'source'):
+        parser.error('the shared executable has one configuration; use the standalone runner for other compiler settings')
     levels = [int(x) for x in args.optimization.split(',')]
     if not levels or len(set(levels)) != len(levels) or any(x not in (0, 3) for x in levels) or min(args.jobs, args.repetitions, args.rounds) < 1:
         parser.error('invalid matrix, repetition, round, or job count')
@@ -142,7 +148,9 @@ def main():
     folder = Path(tempfile.mkdtemp(prefix='run-', dir=output))
     fixtures = folder / 'fixtures'
     missing, builds = build_fixtures(fixtures)
-    package, package_build = precompile(folder, 300)
+    package, package_build = (None, suite.record) if suite else precompile(folder, 300)
+    if suite:
+        levels = [OPTIMIZATION]
     lib = config.BINARY_DIR / 'lib'
     explicit = lambda p: {'CVC5_MOJO_LIBRARY': str(p / 'libcvc5.so')}
     cases = [
@@ -168,7 +176,8 @@ def main():
     paths += list((config.BINARY_DIR / 'lib').glob('libcvc5*.so')) + list(fixtures.rglob('*.c'))
     hashes = fingerprint(paths)
     routes = ('source', 'package') if args.route == 'both' else (args.route,)
-    tasks = [(route, level, assertions) for route in routes for level in levels for assertions in (False, True)]
+    tasks = [(route, level, assertions) for route in (('source',) if suite else routes)
+             for level in levels for assertions in ((True,) if suite else (False, True))]
 
     def execute(task):
         route, level, assertions = task
@@ -179,7 +188,8 @@ def main():
             cmd = ['mojo', 'build', '--Werror', f'-O{level}', *(['-D', 'ASSERT=all'] if assertions else []),
                    '-I', 'src' if route == 'source' else str(package),
                    f'tests/smoke/test_{program}.mojo', '-o', str(binary)]
-            compiled = dict(command=cmd, **run(cmd, 600))
+            compiled = (suite.launcher(f'tests/smoke/test_{program}.mojo', binary) if suite
+                        else dict(command=cmd, **run(cmd, 600)))
             compilations[program] = compiled
             if compiled['returncode']:
                 print('BUILD FAIL', label, program, compiled['stderr'], flush=True)

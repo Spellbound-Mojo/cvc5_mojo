@@ -51,5 +51,19 @@ class InstalledDependencyTests(unittest.TestCase):
             config.apn_installed()
 
 
+    def test_source_receipt_cannot_override_channel_metadata(self):
+        receipt = self.package / 'apn_mojo-source.json'
+        receipt.write_text('{"source": "obsolete bootstrap"}')
+        actual = config.apn_installed()
+        self.assertEqual(actual['url'], self.record['url'])
+        self.assertNotIn('source', actual)
+
+    def test_source_receipt_alone_is_not_an_installed_channel_package(self):
+        (self.package / 'apn_mojo-source.json').write_text('{}')
+        self.metadata.unlink()
+        with self.assertRaisesRegex(RuntimeError, 'pixi install --locked'):
+            config.apn_installed()
+
+
 if __name__ == '__main__':
     unittest.main()

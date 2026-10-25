@@ -65,23 +65,8 @@ jobs:
         run: |
           set -o pipefail
           {
-            pixi run test &&
-            pixi run runtime-test --optimization 0 --repetitions 1 --output .cache/update-runtime &&
-            pixi run contracts --only ownership --optimization 0 --output .cache/update-ownership &&
-            pixi run contracts --only return_conversion --optimization 0 --output .cache/update-conversion &&
-            pixi run contracts --only compound --optimization 0 --output .cache/update-compound &&
-            pixi run contracts --only sequences --optimization 0 --output .cache/update-sequences &&
-            pixi run contracts --only formatting --optimization 0 --output .cache/update-formatting &&
-            pixi run contracts --only strings --optimization 0 --output .cache/update-strings &&
-            pixi run contracts --only integer_boundaries --optimization 0 --output .cache/update-integers &&
-            pixi run contracts --only collections --optimization 0 --output .cache/update-collections &&
-            pixi run --locked binding-benchmark --output .cache/update-overhead --operations 32 --warmup 2 --repetitions 1 --skip-traces --skip-allocations &&
-            pixi run --locked python scripts/benchmark_statistics.py --output .cache/update-statistics --operations 8 --warmup 2 --repetitions 1 --skip-traces &&
-            pixi run matched-controls --output .cache/update-matched --modes results,proofs,grammar-empty,grammar-rules,commands,datatype-declarations,datatypes,statistics,statistics-iter,synthesis-copy --operations 20000 --repetitions 1 &&
-            pixi run matched-controls --output .cache/update-cleanup --modes datatype-declarations,datatypes,statistics,statistics-iter,synthesis,synthesis-copy --lifetime round --operations 100 --warmup 40 --repetitions 1 &&
-            pixi run docs-test --output .cache/update-docs &&
-            pixi run -e docs docs-check &&
-            pixi run package
+            pixi run --locked test &&
+            pixi run --locked -e docs docs-check
           } 2>&1 | tee test.log
 
       - name: Open or update the pull request

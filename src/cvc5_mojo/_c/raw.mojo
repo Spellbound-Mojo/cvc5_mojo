@@ -8,7 +8,7 @@ libraries. Each method takes and returns typed handles and raises
 """
 
 from std.ffi import OwnedDLHandle, _DLCallable, _get_global
-from std.hashlib import Hasher
+from std.hash import Hasher
 from std.memory import OwnedPointer
 from std.sys import align_of, size_of
 

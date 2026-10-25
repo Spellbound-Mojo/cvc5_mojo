@@ -226,6 +226,10 @@ generic, malformed, or unexpected specializations fail. This checks entry-point
 coverage; it is not a disassembly proof or an allocation measurement. Runtime
 checksums and native-call comparisons remain required independently.
 
+On Mojo 1.2, generated `_closure_<number>` helpers can share a timing
+function's name prefix. The inventory excludes these helpers while still
+requiring every real entry point; a helper cannot replace a missing loop.
+
 Reports carry `protocol: isolated-workloads-v1`. Do not pool these measurements
 with earlier reports that lack that identifier, or describe differences from
 the old fixture as binding speedups. The library and generator are unchanged
