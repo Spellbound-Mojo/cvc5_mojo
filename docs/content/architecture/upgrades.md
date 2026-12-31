@@ -16,17 +16,17 @@ pixi run --locked test
 `generate` runs without `--locked`: once `bump` has changed the oracle's
 PyPI pin in `pixi.toml`, pixi must update `pixi.lock`.
 
-**`bump`.** It resolves the release tag and its commit, downloads both
-archives, and computes their sha256. It then rewrites `cvc5-version.toml`,
+**`bump`.** It resolves the release tag and its commit, downloads the source
+and all three native archives, and computes their SHA-256 checksums. It then rewrites `cvc5-version.toml`,
 the context of the conda recipe, and the oracle's PyPI pin. A new cvc5
 version also resets the package revision to zero in the recipe and
-`pixi.toml`: cvc5 `1.4.2` would become package `1.4.2.0`, with source tag
-`v1.4.2.0`. That tag is created during release preparation, not by `bump`.
+`pixi.toml`. For example, cvc5 `1.5.0` maps to package `1.5.0.0`. Creating
+the corresponding tag is a separate [publication step](packaging.md#publication).
 If the pin is already current, it prints `up to date` and preserves the
 current package revision. `pixi run --locked bump --refresh-binaries`
 refreshes supported architecture assets of the current release without
 resetting that revision. It resolves the official release assets, hashes
-new archives, and updates both platform sources in the recipe. A moved
+new archives, and updates all three platform sources in the recipe. A moved
 upstream tag is rejected.
 
 **`api-diff`.** It compares the regenerated snapshot with the committed one
@@ -41,15 +41,14 @@ and lists:
 
 The workflow `.github/workflows/cvc5-update.yml` runs twice a year, on
 15 January and 15 July at 06:17 UTC, and has a manual dispatch with an
-optional version. On 2026-10-13, GitHub reported it as **manually
-disabled**, with permission for Actions to create pull requests also off. Enabling it remains
-[planned](../contributing/roadmap.md). Once enabled, each run:
+optional version. On 2026-12-31 the workflow was active, but the
+repository's permission for Actions to create pull requests was off.
+The workflow can check a new release before that permission is granted.
 
-1. bumps the pin;
-2. regenerates;
-3. writes the API diff;
-4. runs the gate, the tests, and the package build;
-5. opens a pull request on branch `cvc5-<version>`.
+When an update is available, the workflow bumps the pin, regenerates the
+bindings, writes the API diff, runs the tests and checks the documentation.
+It then pushes branch `cvc5-<version>` and attempts to open a pull request.
+The last step requires the repository setting described below.
 
 The pull request description consists of the API diff and the test log.
 Test failures are recorded and still allow PR creation. A regeneration

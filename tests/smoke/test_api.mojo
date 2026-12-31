@@ -301,6 +301,7 @@ struct StopQuery(Terminator):
 def check_terminator() raises:
     var tm = TermManager()
     var solver = Solver(tm)
+    solver.setLogic("QF_UF")
     var flag = ArcPointer(StopQuery(True))
     solver.setTerminator(flag)
     var result = solver.checkSat()
@@ -310,11 +311,22 @@ def check_terminator() raises:
     assert_true(solver.checkSat().isSat())
 
     # A borrowed solver shares the registry and keeps the new callback alive.
-    var parser = InputParser(solver)
+    var sm = SymbolManager(tm)
+    var parser = InputParser(solver, sm)
     parser.getSolver().setTerminator(ArcPointer(StopQuery(True, True)))
     var caught = False
     try:
         _ = solver.checkSat()
+    except e:
+        caught = "stop query" in String(e)
+    assert_true(caught)
+
+    # Errors also cross the command boundary and belong to the current call.
+    parser.setStringInput(InputLanguage.SMT_LIB_2_6, "(check-sat)", "termination")
+    var command = parser.nextCommand()
+    caught = False
+    try:
+        _ = command.invoke(solver, sm)
     except e:
         caught = "stop query" in String(e)
     assert_true(caught)

@@ -35,8 +35,8 @@ and what their results establish.
   tests and examples that do not run, and why.
 - **Following cvc5 releases.** The bindings are generated from the pinned
   release. Local upgrade commands regenerate the bindings and summarize
-  API changes. A twice-yearly upgrade workflow exists but is currently disabled;
-  see [upgrading cvc5](../architecture/upgrades.md#automation).
+  API changes. The [twice-yearly upgrade workflow](../architecture/upgrades.md#automation)
+  needs permission to open pull requests automatically.
 
 The [transcendental tutorials](../tutorials/transcendentals/index.md) cover
 exponential and trigonometric terms, logarithm encodings, and rigorous bounds.

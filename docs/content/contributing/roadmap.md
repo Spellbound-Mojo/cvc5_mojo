@@ -4,8 +4,8 @@ This page lists the project's milestones, C0 to C4, and the open design
 questions. Items marked done are finished. Decided questions link to the
 relevant implementation or usage documentation.
 
-The latest approved API work adds silent sort inequality, null-object query
-compatibility, and oracle callbacks. Memory is the next priority. The
+The cvc5 1.5.0 upgrade adds query interruption, proof annotations and
+term-manager grammars. Memory is the next priority. The
 [2026-10-13 follow-up](../architecture/memory-followup.md) records targeted
 controls and native allocation profiles; shared formatting-cache design and
 synthesis retention remain open.
@@ -398,36 +398,24 @@ and the translated unit tests pass. Anything else is listed with a reason.
 The [coverage expansion](../reference/coverage.md#cvc5s-unit-tests)
 adds collection and metadata translation, restores the APN real-value test,
 and checks static argument rejection separately. The remaining unit-test
-gaps are ten uses of `toPythonObj` and a deprecated constructor. Null-object
-query compatibility now covers the four previously excluded tests. The finite-field
-example also uses `toPythonObj`; its Python oracle lacks CoCoA. Closing
-these gaps requires explicit compatibility or API decisions, rather than
-further Python syntax translation.
+gaps cover ten uses of `toPythonObj` and six terminator cases involving
+Python exceptions, threads or direct construction of the callback base
+class. The Mojo smoke suite separately exercises callback errors and shared
+registrations. The finite-field example also uses `toPythonObj`.
 
 ### C3: distribution
 
-- Depend on the published apn_mojo package (done): version 1.0.1 from
-  modular-community, pinned in `pixi.toml` and resolved in `pixi.lock`.
-- Configure Linux x86-64, Linux ARM64, and macOS Apple Silicon sources,
-  inventories, loading, and locked dependencies (done). Native macOS
-  execution is validated, and the `Linux ARM64` workflow builds and tests
-  the package on an ARM runner.
-- Stage the extracted native dependency closure with deduplicated libraries
-  and the upstream license notices (done).
-- Version the package as cvc5's version and a revision (done: `1.4.1.0`).
-  The recipe builds from `v1.4.1.0` of `Spellbound-Mojo/cvc5_mojo` (done).
-- Tighten the Mojo runtime pin and review external native runtime
-  requirements (done): Mojo 1.1.x, and `libstdcxx >=11` on Linux, checked
-  against the snapshot; no minimum macOS beyond Mojo's own.
-- Build the recipe with `rattler-build` and verify installation in a fresh
-  project (done on Linux x86-64 and macOS; see
-  [platform validation](../architecture/packaging.md#platform-validation)).
-- From the first bump that deprecates a method, keep the methods a later
-  cvc5 deprecates, marked with `@deprecated`.
-- Submit to modular-community (done: 1.4.1.0 through
-  [#399](https://github.com/modular/modular-community/pull/399), merged 2026-10-14).
-- Enable the twice-yearly upgrade workflow and its PR permission; report
-  regeneration failures without losing the upgrade review output.
+- Pin APN Mojo 1.0.3 from Mojo Forge in `pixi.toml` and `pixi.lock` (done).
+- Build the binding from the checkout and bundle the matching official
+  cvc5 libraries and licenses for Linux x86-64, Linux ARM64 and macOS Apple
+  Silicon (done). See [platform validation](../architecture/packaging.md#platform-validation).
+- Pin Mojo Compiler 1.3.0 and check the Linux `libstdcxx >=11` requirement
+  against the native library inventory (done).
+- Publish the 1.5.0.0 package to Mojo Forge after verification and approval.
+  The previous 1.4.1.0 package shipped through
+  [modular-community](https://github.com/modular/modular-community/pull/399).
+- Allow the twice-yearly upgrade workflow to create pull requests and
+  report regeneration failures without losing the upgrade review output.
 - Publish this site (done: <https://spellbound-mojo.github.io/cvc5_mojo/>).
 
 ### C4: extensions
@@ -439,6 +427,7 @@ further Python syntax translation.
 - Oracle function callbacks (done): `Oracle.evaluate`, `Solver.declareOracleFun`,
   shared callback ownership, and checked error handoff. See the
   [oracle tutorial](../reference/oracles.md).
+- Query interruption through [`Terminator`](../reference/terminator.md) (done).
 - Selected C-only functions in the base API.
 - Linux ARM64 and macOS release preparation is covered by C3.
 

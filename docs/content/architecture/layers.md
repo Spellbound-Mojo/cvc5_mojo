@@ -343,6 +343,11 @@ helpers only after validating the value.
 
 `Solver.addPlugin` registers a retained implementation of the `Plugin`
 trait. `Solver.declareOracleFun` registers an `Oracle` implementation as a
-C-only extension. Both use the shared callback registry and error guards;
-see the [plugin](../reference/plugin.md) and
+C-only extension. See the [plugin](../reference/plugin.md) and
 [oracle](../reference/oracles.md) tutorials for their contracts.
+
+`Solver.setTerminator` retains one [terminator](../reference/terminator.md)
+in the same registry. Replacing or disconnecting the terminator releases
+the previous registration after the native setter succeeds. If the callback
+raises, the registry records the error and requests interruption. The call
+that ran the query clears and raises that error, leaving the solver reusable.
