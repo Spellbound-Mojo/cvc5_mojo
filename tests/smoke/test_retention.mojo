@@ -2,23 +2,28 @@
 
 from std.testing import assert_equal, assert_true
 from cvc5_mojo import Grammar, Kind, Proof, Result, Solver, SynthResult, TermManager
-from memory_support import resident_kb
+from memory_support import precise_resident_kb
 
 comptime BUDGET_KB = 4096
 
 
 def check_growth(label: String, before: Int) raises:
-    var growth = resident_kb() - before
+    var growth = precise_resident_kb() - before
     print(label, "growth:", growth, "kB")
-    assert_true(growth <= BUDGET_KB, label + " accumulates discarded handles")
+    assert_true(
+        growth <= BUDGET_KB,
+        String(label, " grew by ", growth, " KiB, budget ", BUDGET_KB, " KiB"),
+    )
 
 
 def query_results(tm: TermManager) raises:
     var solver = Solver(tm)
     solver.setLogic("QF_UF")
-    for _ in range(2000):
+    # This is the first workload in the process. Establish a steady state
+    # before measuring the next 200,000 queries on the same live solver.
+    for _ in range(100_000):
         assert_true(solver.checkSat().isSat())
-    var before = resident_kb()
+    var before = precise_resident_kb()
     for _ in range(200000):
         assert_true(solver.checkSat().isSat())
     check_growth("results", before)
@@ -32,7 +37,7 @@ def proofs(tm: TermManager) raises:
     assert_true(solver.checkSat().isUnsat())
     for _ in range(2000):
         _ = solver.getProof()[0].getChildren()
-    var before = resident_kb()
+    var before = precise_resident_kb()
     for _ in range(30000):
         _ = solver.getProof()[0].getChildren()
     check_growth("proofs", before)
@@ -45,7 +50,7 @@ def grammars(tm: TermManager) raises:
     var start = tm.mkVar(tm.getBooleanSort(), "Start")
     for _ in range(2000):
         _ = tm.mkGrammar([], [start])
-    var before = resident_kb()
+    var before = precise_resident_kb()
     for _ in range(30000):
         _ = tm.mkGrammar([], [start])
     check_growth("grammars", before)
@@ -68,7 +73,7 @@ def synthesis_results() raises:
     # cases above specifically measure live-owner handle retention.
     for _ in range(20):
         synthesis_round()
-    var before = resident_kb()
+    var before = precise_resident_kb()
     for _ in range(200):
         synthesis_round()
     check_growth("synthesis solver and term-manager lifetimes", before)

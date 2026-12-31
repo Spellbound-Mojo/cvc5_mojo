@@ -201,6 +201,9 @@ def main():
                 print(f'{"PASS" if record["passed"] else "FAIL"} {record["name"]}: '
                       f'growth {record["metrics"].get("peak_growth_kib")} KiB; '
                       f'excess over C {comparison.get("excess_growth_kib")} KiB', flush=True)
+                if not record['passed'] and record['metrics']['complete']:
+                    rows = samples(folder / f'{record["name"]}.tsv')
+                    print('RSS checkpoints (KiB):', [r['rss_kib'] for r in rows], flush=True)
             (folder / 'report.json').write_text(json.dumps(dict(settings=vars(args), **metadata, records=records,
                                                                complete=False), indent=2) + '\n')
 

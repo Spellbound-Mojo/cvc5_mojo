@@ -13,6 +13,11 @@ def resident_kb() raises -> Int:
     return proc_kb("/proc/self/status", "VmRSS:")
 
 
+def precise_resident_kb() raises -> Int:
+    """Walk the page tables for checks with small growth budgets."""
+    return proc_kb("/proc/self/smaps_rollup", "Rss:")
+
+
 def peak_resident_kb() raises -> Int:
     return proc_kb("/proc/self/status", "VmHWM:")
 

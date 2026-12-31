@@ -10,7 +10,7 @@ from std.time import perf_counter_ns
 from cvc5_mojo import DatatypeDecl, Grammar, InputLanguage, InputParser, ProofComponent, Solver, Sort, Stat, SynthResult, Term, TermManager
 from cvc5_mojo._c.ffi import CChars, c_bytes, is_null, null, to_string
 from cvc5_mojo._c.raw import CApiPtr, Cvc5, Cvc5DatatypeDecl, Cvc5Grammar, Cvc5InputParser, Cvc5Sort, Cvc5Stat, Cvc5SymbolManager, Cvc5SynthResult, Cvc5Term, Cvc5TermManager, c_api
-from memory_support import proc_kb, save_maps
+from memory_support import precise_resident_kb, save_maps
 
 
 trait Control(Movable, Deinitable):
@@ -478,7 +478,7 @@ struct RawControl(Control):
 def sample(path: String, phase: Int, operations: Int, elapsed: Int, checksum: Int) raises:
     # Match controls.c. VmRSS can lag behind the page count by more than
     # the budget for the difference between the C and Mojo processes.
-    var rss = proc_kb("/proc/self/smaps_rollup", "Rss:")
+    var rss = precise_resident_kb()
     with open(path, "a") as file:
         file.write(String(phase, "\t", operations, "\t", elapsed, "\t", rss, "\t", checksum, "\n"))
 

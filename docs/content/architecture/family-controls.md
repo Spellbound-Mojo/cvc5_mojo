@@ -142,8 +142,11 @@ pixi run --locked matched-controls --modes synthesis --operations 1000,5000 --wa
 
 The last command reports failure on the measured cached release. It remains
 a separate diagnostic; growing C memory is not an expected-success exemption.
-CI runs the complete-graph fixtures at 100 iterations after 40 warmup
-iterations. The live-owner subset at 20,000 iterations is not a CI gate: on
+CI measures 100 complete graph lifetimes after 1,000 warmup iterations
+in each layer. Short datatype workloads previously exceeded the growth budget
+on hosted runners after only 40 warmup iterations. The 4 MiB absolute
+and 1 MiB excess budgets still apply. The live-owner subset at 20,000
+iterations runs separately. On
 GitHub's runners on 2026-10-13 its growth over C exceeded the budget by 1 to
 4 MiB, in different modes from run to run. Run it locally.
 

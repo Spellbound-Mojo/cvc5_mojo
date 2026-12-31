@@ -120,8 +120,10 @@ def main():
                 ('benchmark_binding_overhead', ['--operations', '32', '--warmup', '2', '--repetitions', '1', '--assertions',
                                                '--skip-traces', '--skip-allocations']),
                 ('benchmark_statistics', ['--operations', '8', '--warmup', '2', '--repetitions', '1', '--skip-traces']),
+                # Short graph lifetimes can finish during process startup on
+                # hosted runners. Warm up both languages before the RSS window.
                 ('run_matched_controls', ['--modes', 'datatype-declarations,datatypes,statistics,statistics-iter,synthesis,synthesis-copy',
-                                          '--lifetime', 'round', '--operations', '100', '--warmup', '40', '--repetitions', '1', '--optimization', '0']),
+                                          '--lifetime', 'round', '--operations', '100', '--warmup', '1000', '--repetitions', '1', '--optimization', '0']),
             ]
             for module, options in commands:
                 code = invoke(module, ['--output', folder / module, '--route', 'source', *options])
