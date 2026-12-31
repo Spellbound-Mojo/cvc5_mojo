@@ -9,8 +9,8 @@ over. You build terms with a `TermManager`, assert them on a `Solver`, and
 ask for a satisfiability result, a model, an unsat core, a proof, or a
 synthesized function.
 
-This checkout binds cvc5 1.5.0 for Mojo 1.3.0. Use the source checkout
-while the 1.5.0.0 native packages are being tested for Mojo Forge.
+[Install cvc5_mojo 1.5.0.0 from Mojo Forge](start/installation.md#install-the-package)
+to use cvc5 1.5.0 with Mojo 1.3.0 on Linux or Apple Silicon.
 
 <div class="hero-actions" markdown="1">
 [Get started](start/installation.md){ .button .primary }
@@ -61,9 +61,9 @@ release, and the Mojo code is generated from them.
 
 ## First program
 
-After [setting up a checkout](start/installation.md), run this program from
-the repository root. It asks cvc5 whether the square of a real number can be
-negative.
+After [installation](start/installation.md), save this program as
+`quickstart.mojo` and run `pixi run mojo run quickstart.mojo`. It asks
+whether the square of a real number can be negative.
 
 <!-- example: docs/examples/quickstart.mojo -->
 
@@ -103,7 +103,7 @@ Use the [task cookbook](guides/cookbook.md) to choose a solving pattern,
 
 | I want to... | Read |
 |---|---|
-| Set up a checkout and run a program | [Installation](start/installation.md) |
+| Install the package and run a program | [Installation](start/installation.md) |
 | Learn constraint solving step by step | [Tutorial course](tutorials/index.md) |
 | Model transcendental functions | [Transcendental course](tutorials/transcendentals/index.md) |
 | Learn from cvc5's own examples | [Tutorial](examples/tutorial.md) |

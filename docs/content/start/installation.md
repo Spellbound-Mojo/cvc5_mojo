@@ -5,16 +5,44 @@
 | Item | Requirement |
 |---|---|
 | Platform | Linux x86-64 (`linux-64`) or Linux ARM64 (`linux-aarch64`) with glibc 2.34+, or macOS 15+ Apple Silicon (`osx-arm64`); see [platform validation](../architecture/packaging.md#platform-validation) |
-| Compiler | Mojo 1.3.0 in the checkout, pinned through Pixi |
+| Compiler | Mojo 1.3.0, pinned through Pixi |
 | Exact numbers | APN Mojo 1.0.3 from Mojo Forge, pinned through Pixi |
 | Solver | cvc5 1.5.0, the matching official shared build: included in the package, and downloaded and checked against its sha256 in a checkout |
 | Tools | [Pixi](https://pixi.sh), which installs Mojo, and in a checkout also Python and a C compiler |
 
 ## Install the package
 
-Version **1.5.0.0** targets Mojo Forge. Until publication, use
-[a checkout](#work-from-a-checkout). For an isolated install of the candidate,
-see [package verification](../architecture/packaging.md#platform-validation).
+To install [cvc5_mojo 1.5.0.0 from Mojo Forge](https://prefix.dev/channels/mojo-forge/packages/cvc5_mojo),
+save this as `pixi.toml` in a new directory. The platform entries tell Pixi
+which system libraries the bundled solver needs.
+
+```toml
+[workspace]
+name = "my-solver-project"
+channels = ["https://conda.modular.com/max", "conda-forge", "https://forge.mojolang.org"]
+platforms = [
+    { subdir = "linux-64", glibc = "2.34" },
+    { subdir = "linux-aarch64", glibc = "2.34" },
+    { subdir = "osx-arm64", macos = "15.0" },
+]
+
+[dependencies]
+mojo = "==1.3.0"
+cvc5_mojo = "==1.5.0.0"
+```
+
+Save the [quickstart](https://github.com/Spellbound-Mojo/cvc5_mojo/blob/v1.5.0.0/docs/examples/quickstart.mojo)
+as `quickstart.mojo` beside the manifest. If your system lacks a C compiler
+for linking, add one with `pixi add c-compiler`.
+
+```sh
+pixi install
+pixi run mojo run --Werror quickstart.mojo
+```
+
+The program prints `(< (* x x) 0) is unsat`. Pixi installs the precompiled
+module, the matching cvc5 libraries and APN Mojo. The installed package
+requires no `-I` flags or library path overrides.
 
 The [older 1.4.1.0 package](https://prefix.dev/channels/modular-community/packages/cvc5_mojo)
 uses Mojo 1.1.0. The [1.4.1.1 source tag](https://github.com/Spellbound-Mojo/cvc5_mojo/tree/v1.4.1.1)
@@ -25,7 +53,7 @@ uses Mojo 1.2.0.
 After installing Pixi, clone the repository and set it up:
 
 ```sh
-git clone --branch upgrade/cvc5-1.5.0 https://github.com/Spellbound-Mojo/cvc5_mojo.git
+git clone --branch v1.5.0.0 https://github.com/Spellbound-Mojo/cvc5_mojo.git
 cd cvc5_mojo
 pixi install --locked
 pixi run --locked generate   # downloads cvc5 1.5.0 into third_party/ and regenerates

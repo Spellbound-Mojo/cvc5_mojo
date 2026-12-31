@@ -411,7 +411,7 @@ registrations. The finite-field example also uses `toPythonObj`.
   Silicon (done). See [platform validation](../architecture/packaging.md#platform-validation).
 - Pin Mojo Compiler 1.3.0 and check the Linux `libstdcxx >=11` requirement
   against the native library inventory (done).
-- Publish the 1.5.0.0 package to Mojo Forge after verification and approval.
+- Distribute version 1.5.0.0 through [Mojo Forge](../start/installation.md#install-the-package).
   The previous 1.4.1.0 package shipped through
   [modular-community](https://github.com/modular/modular-community/pull/399).
 - Allow the twice-yearly upgrade workflow to create pull requests and

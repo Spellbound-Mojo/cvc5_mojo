@@ -28,10 +28,18 @@ def main() raises:
     print(negative_square, "is", result)   # (< (* x x) 0) is unsat
 ```
 
-This checkout targets **cvc5 1.5.0**, **Mojo 1.3.0** and **APN Mojo 1.0.3**.
-The 1.5.0.0 package is in testing for Mojo Forge. Use the checkout below
-to try it. See the [migration notes](docs/content/releases.md) for changes
-to grammar ownership, solver construction and query interruption.
+## Install from Mojo Forge
+
+Use the [Pixi manifest](docs/content/start/installation.md#install-the-package)
+to install [cvc5_mojo 1.5.0.0](https://prefix.dev/channels/mojo-forge/packages/cvc5_mojo)
+with **Mojo 1.3.0**. The package bundles **cvc5 1.5.0** and pulls in
+**APN Mojo 1.0.3**. It supports Linux x86-64 and ARM64 with glibc 2.34+
+and Apple Silicon with macOS 15+.
+
+Save the example above as `quickstart.mojo` next to `pixi.toml` and run
+`pixi run mojo run --Werror quickstart.mojo`. See the
+[migration notes](docs/content/releases.md) for changes to grammar
+ownership, solver construction and query interruption.
 
 ## Work from a checkout
 
@@ -39,7 +47,7 @@ To change the bindings or the generator, get the source and its
 dependencies:
 
 ```sh
-git clone --branch upgrade/cvc5-1.5.0 https://github.com/Spellbound-Mojo/cvc5_mojo.git
+git clone --branch v1.5.0.0 https://github.com/Spellbound-Mojo/cvc5_mojo.git
 cd cvc5_mojo
 pixi install --locked
 pixi run --locked generate   # downloads and checks cvc5 1.5.0, then regenerates

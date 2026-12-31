@@ -1,10 +1,11 @@
 # Release notes
 
-## 1.5.0.0 (unreleased)
+## 1.5.0.0 — 2026-12-31
 
 This upgrade pairs [cvc5 1.5.0](https://github.com/cvc5/cvc5/releases/tag/cvc5-1.5.0)
-with Mojo 1.3.0 and APN Mojo 1.0.3. Use the [checkout instructions](start/installation.md#work-from-a-checkout)
-while the native builds are being tested for Mojo Forge.
+with Mojo 1.3.0 and APN Mojo 1.0.3. [Install from Mojo Forge](start/installation.md#install-the-package)
+for Linux x86-64, Linux ARM64 or Apple Silicon. Each build includes the
+matching native solver and parser libraries.
 
 - Construct `Solver(tm)` and `SymbolManager(tm)` with a `TermManager`.
   Use the manager for term, sort, operator, datatype and skolem construction.
@@ -22,9 +23,8 @@ while the native builds are being tested for Mojo Forge.
 ## 1.4.1.1 — 2026-10-25
 
 This source release targets **Mojo 1.2.0** and **APN Mojo 1.0.2**, with
-cvc5 unchanged at 1.4.1. Channel publication is pending. The published
-1.4.1.0 package still requires Mojo 1.1; use the
-[checkout setup](start/installation.md#work-from-a-checkout) for this revision.
+cvc5 unchanged at 1.4.1. Use the [v1.4.1.1 checkout](https://github.com/Spellbound-Mojo/cvc5_mojo/tree/v1.4.1.1)
+for this revision. The older 1.4.1.0 package requires Mojo 1.1.
 
 ### Compatibility changes
 

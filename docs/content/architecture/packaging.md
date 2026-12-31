@@ -1,8 +1,7 @@
 # Packaging
 
-Version **1.5.0.0** targets [Mojo Forge](https://forge.mojolang.org).
-Until publication, use a [checkout](../start/installation.md#work-from-a-checkout)
-or [test a local package](#platform-validation).
+[Install version 1.5.0.0 from Mojo Forge](../start/installation.md#install-the-package)
+or [test a local package](#platform-validation) built from your checkout.
 
 ## Channel and recipe
 

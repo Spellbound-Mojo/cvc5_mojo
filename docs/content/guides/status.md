@@ -2,7 +2,7 @@
 
 ## Scope
 
-Use the [source checkout](../start/installation.md#work-from-a-checkout)
+[Install cvc5_mojo 1.5.0.0](../start/installation.md#install-the-package)
 for Mojo 1.3.0 and cvc5 1.5.0. The
 [verification chapter](../architecture/verification.md) describes the checks
 and what their results establish.

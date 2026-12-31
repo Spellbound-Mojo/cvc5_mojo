@@ -5,12 +5,13 @@ Build a small application outside this checkout, import a precompiled
 keeps application constraints in a separate module and tests both a feasible
 and an infeasible worker count.
 
-Complete [installation](../start/installation.md) first. This workflow uses
-the checkout’s pinned toolchain and native library; it is the current way
-to consume the project before a published package is available. Keep the
-checkout for these steps, since the external application refers to its
-compiler environment and artifacts. That Pixi environment also supplies the
-APN channel package installed by Pixi, so it needs no extra import path.
+For an application using the [Mojo Forge package](../start/installation.md#install-the-package),
+place the two example files below next to your Pixi manifest and run
+`pixi run mojo run --Werror main.mojo`.
+
+To test local changes to the bindings, [set up a checkout](../start/installation.md#work-from-a-checkout)
+and follow the full workflow below. Keep the checkout available for its
+compiler environment, precompiled module and native library.
 
 ## Separate the application model from its test
 
