@@ -10,7 +10,7 @@ from std.time import perf_counter_ns
 from cvc5_mojo import DatatypeDecl, Grammar, InputLanguage, InputParser, ProofComponent, Solver, Sort, Stat, SynthResult, Term, TermManager
 from cvc5_mojo._c.ffi import CChars, c_bytes, is_null, null, to_string
 from cvc5_mojo._c.raw import CApiPtr, Cvc5, Cvc5DatatypeDecl, Cvc5Grammar, Cvc5InputParser, Cvc5Sort, Cvc5Stat, Cvc5SymbolManager, Cvc5SynthResult, Cvc5Term, Cvc5TermManager, c_api
-from memory_support import resident_kb, save_maps
+from memory_support import proc_kb, save_maps
 
 
 trait Control(Movable, Deinitable):
@@ -476,7 +476,9 @@ struct RawControl(Control):
 
 
 def sample(path: String, phase: Int, operations: Int, elapsed: Int, checksum: Int) raises:
-    var rss = resident_kb()
+    # Match controls.c. VmRSS can lag behind the page count by more than
+    # the budget for the difference between the C and Mojo processes.
+    var rss = proc_kb("/proc/self/smaps_rollup", "Rss:")
     with open(path, "a") as file:
         file.write(String(phase, "\t", operations, "\t", elapsed, "\t", rss, "\t", checksum, "\n"))
 
@@ -501,6 +503,8 @@ def measure[T: Control](work: T, operations: Int, warmup: Int, path: String) rai
         _ = work.step()
     # Capture actual mapped paths after loading, independently of the env hint.
     save_maps(path + ".maps")
+    # Warm up the sampler and checkpoint formatting before taking the baseline.
+    sample("/dev/null", 0, 0, 0, 0)
     var started = Int(perf_counter_ns())
     var checksum = 0
     sample(path, 0, 0, 0, 0)

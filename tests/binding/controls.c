@@ -19,14 +19,15 @@ static uint64_t now(void)
 }
 static void sample(const char *path, int phase, uint64_t count, uint64_t elapsed, uint64_t checksum)
 {
-  FILE *status = fopen("/proc/self/status", "r");
-  require(status != NULL, "open status failed");
+  /* Use the same page accounting as controls.mojo for the paired RSS budget. */
+  FILE *status = fopen("/proc/self/smaps_rollup", "r");
+  require(status != NULL, "open smaps_rollup failed");
   char line[512];
   unsigned long rss = 0;
   while (fgets(line, sizeof(line), status))
-    if (sscanf(line, "VmRSS: %lu kB", &rss) == 1) break;
+    if (sscanf(line, "Rss: %lu kB", &rss) == 1) break;
   fclose(status);
-  require(rss > 0, "VmRSS absent");
+  require(rss > 0, "Rss absent from smaps_rollup");
   FILE *out = fopen(path, "a");
   require(out != NULL, "open checkpoint failed");
   fprintf(out, "%d\t%" PRIu64 "\t%" PRIu64 "\t%lu\t%" PRIu64 "\n", phase, count, elapsed, rss, checksum);
@@ -346,6 +347,8 @@ int main(int argc, char **argv)
   require(out != NULL, "open checkpoint failed");
   fprintf(out, "phase\toperations\telapsed_ns\trss_kib\tchecksum\n");
   require(fclose(out) == 0, "close checkpoint failed");
+  /* Warm up the sampler before taking the baseline, as in controls.mojo. */
+  sample("/dev/null", 0, 0, 0, 0);
   uint64_t start = now(), checksum = 0, interval = count / 20;
   if (!interval) interval = 1;
   sample(path, 0, 0, 0, 0);

@@ -29,6 +29,12 @@ RSS checkpoints, and the extracted API inventory. Actual mappings come from
 different library bytes are rejected. The parser library is also checked
 when loaded.
 
+Both the C and Mojo controls read `Rss` from `/proc/self/smaps_rollup`.
+Linux documents [the accuracy limits of VmRSS](https://man7.org/linux/man-pages/man5/proc_pid_statm.5.html)
+in `/proc/self/status`. Each control takes a discarded sample before its
+baseline so that loading the measurement and output code does not count
+as growth during the workload.
+
 Cases run sequentially in a reproducibly shuffled order (seed 17). The
 default budgets are 4 MiB of peak RSS growth after warmup and 1 MiB of Mojo
 growth above its paired C control. The C control must satisfy the absolute

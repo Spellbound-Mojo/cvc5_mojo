@@ -1,20 +1,20 @@
 """Shared resident-memory measurement for the built lifecycle tests."""
 
 
-def status_kb(field: String) raises -> Int:
-    with open("/proc/self/status", "r") as f:
+def proc_kb(path: String, field: String) raises -> Int:
+    with open(path, "r") as f:
         for line in f.read().split("\n"):
             if line.startswith(field):
                 return Int(line.removeprefix(field).strip().removesuffix("kB").strip())
-    raise Error(field + " not found in /proc/self/status")
+    raise Error(field + " not found in " + path)
 
 
 def resident_kb() raises -> Int:
-    return status_kb("VmRSS:")
+    return proc_kb("/proc/self/status", "VmRSS:")
 
 
 def peak_resident_kb() raises -> Int:
-    return status_kb("VmHWM:")
+    return proc_kb("/proc/self/status", "VmHWM:")
 
 
 def save_maps(path: String) raises:
