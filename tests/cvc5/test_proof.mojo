@@ -4,7 +4,7 @@
 
 from std.testing import assert_false, assert_true
 
-from cvc5_mojo import Kind, Proof, ProofRule, Solver, TermManager
+from cvc5_mojo import AnnotationId, Kind, Proof, ProofRule, Solver, TermManager
 
 
 def create_proof(tm: TermManager, solver: Solver) raises -> Proof:
@@ -86,6 +86,27 @@ def test_get_rewrite_rule() raises:
     _ = proof.getRewriteRule()  # a `ProofRewriteRule` is never None
 
 
+def test_get_annotation_id() raises:
+    var tm = TermManager()
+    var solver = Solver(tm)
+    solver.setOption("proof-annotate-theory-lemmas", "true")
+    var proof = create_proof(tm, solver)
+    var _raised1 = False
+    try:
+        _ = proof.getAnnotationId()
+    except:
+        _raised1 = True
+    assert_true(_raised1, "expected an error")
+    var rule: Optional[ProofRule] = None
+    var stack: List[type_of(proof)] = [proof]
+    while (rule != ProofRule.ANNOTATE):
+        proof = stack.pop()
+        rule = proof.getRule()
+        var children = proof.getChildren()
+        stack.extend(children.copy())
+    assert_true((proof.getAnnotationId() == AnnotationId.THEORY_LEMMA))
+
+
 def test_get_result() raises:
     var tm = TermManager()
     var solver = Solver(tm)
@@ -106,6 +127,38 @@ def test_get_arguments() raises:
     var solver = Solver(tm)
     var proof = create_proof(tm, solver)
     _ = proof.getArguments()
+
+
+def test_get_argument_to_string() raises:
+    var tm = TermManager()
+    var solver = Solver(tm)
+    solver.setOption("proof-annotate-theory-lemmas", "true")
+    var proof = create_proof(tm, solver)
+    var _raised1 = False
+    try:
+        _ = proof.getArgumentToString(len(proof.getArguments()))
+    except:
+        _raised1 = True
+    assert_true(_raised1, "expected an error")
+    var found_assume = False
+    var found_annotate = False
+    var stack: List[type_of(proof)] = [proof]
+    while stack:
+        proof = stack.pop()
+        var args = proof.getArguments()
+        for i in range(len(args)):
+            _ = proof.getArgumentToString(i)
+        if (proof.getRule() == ProofRule.ASSUME):
+            found_assume = True
+            assert_true((proof.getArgumentToString(0) == String(args[0])))
+        else:
+            if (proof.getRule() == ProofRule.ANNOTATE):
+                found_annotate = True
+                assert_true((proof.getArgumentToString(0) == "THEORY_LEMMA"))
+                assert_true(proof.getArgumentToString(1).startswith("THEORY_"))
+        stack.extend(proof.getChildren())
+    assert_true(found_assume)
+    assert_true(found_annotate)
 
 
 def test_eq() raises:
@@ -144,6 +197,12 @@ def main() raises:
         print("FAIL test_get_rewrite_rule:", e)
         failed += 1
     try:
+        test_get_annotation_id()
+        print("PASS test_get_annotation_id")
+    except e:
+        print("FAIL test_get_annotation_id:", e)
+        failed += 1
+    try:
         test_get_result()
         print("PASS test_get_result")
     except e:
@@ -162,11 +221,17 @@ def main() raises:
         print("FAIL test_get_arguments:", e)
         failed += 1
     try:
+        test_get_argument_to_string()
+        print("PASS test_get_argument_to_string")
+    except e:
+        print("FAIL test_get_argument_to_string:", e)
+        failed += 1
+    try:
         test_eq()
         print("PASS test_eq")
     except e:
         print("FAIL test_eq:", e)
         failed += 1
     if failed:
-        raise Error(String(failed, " of 7 tests failed"))
-    print("test_proof: 7 tests passed")
+        raise Error(String(failed, " of 9 tests failed"))
+    print("test_proof: 9 tests passed")

@@ -37,7 +37,7 @@ The transcendental examples also set `tlimit-per` to `5000`, a per-query
 time limit in milliseconds. This example uses `rlimit-per`, which counts
 solver resources rather than elapsed seconds. A resource unit is not a
 portable amount of CPU time. Both options are documented in the
-[pinned option reference](https://cvc5.github.io/docs/cvc5-1.4.1/options.html).
+[pinned option reference](https://cvc5.github.io/docs/cvc5-1.5.0/options.html).
 
 A finite limit is useful for an interactive application, but reaching it
 says something about the run, not the mathematics. Likewise, success on a

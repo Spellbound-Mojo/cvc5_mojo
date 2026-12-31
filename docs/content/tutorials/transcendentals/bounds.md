@@ -110,7 +110,7 @@ approximations, tangents, and secants. Those internal approximations support
 reasoning about the original real functions; they do not ask the user to
 replace the original function by an unchecked polynomial.
 [Theory reference](https://cvc5.github.io/docs-ci/docs-main/theories/transcendentals.html),
-[pinned proof-rule reference](https://cvc5.github.io/docs/cvc5-1.4.1/api/c/enums/cvc5proofrule.html).
+[pinned proof-rule reference](https://cvc5.github.io/docs/cvc5-1.5.0/api/c/enums/cvc5proofrule.html).
 
 The hand-derived enclosure in this chapter is deliberately small enough
 to inspect. It is not a reimplementation of the solver's approximation

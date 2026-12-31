@@ -5,8 +5,8 @@ solver. Its API follows cvc5's Python bindings, with the same classes,
 methods, and enum names, so cvc5's Python documentation and examples carry
 over. The bindings are generated from the cvc5 release they bind.
 
-![Mojo 1.2.0](https://img.shields.io/badge/Mojo-1.2.0-orange)
-![cvc5 1.4.1](https://img.shields.io/badge/cvc5-1.4.1-blue)
+![Mojo 1.3.0](https://img.shields.io/badge/Mojo-1.3.0-orange)
+![cvc5 1.5.0](https://img.shields.io/badge/cvc5-1.5.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20Apple%20Silicon-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0%20with%20LLVM%20exceptions-green)
 
@@ -28,32 +28,10 @@ def main() raises:
     print(negative_square, "is", result)   # (< (* x x) 0) is unsat
 ```
 
-Source release **1.4.1.1** targets **Mojo 1.2.0** and **APN Mojo 1.0.2**.
-Channel publication is pending; use the checkout instructions below. See
-the [release notes](https://github.com/Spellbound-Mojo/cvc5_mojo/releases/tag/v1.4.1.1).
-
-## Install
-
-Version **1.4.1.0**, for **Mojo 1.1.0**, is published in the
-[modular-community channel](https://prefix.dev/channels/modular-community/packages/cvc5_mojo)
-for Linux x86-64 (`linux-64`), Linux ARM64 (`linux-aarch64`), and macOS 15+
-Apple Silicon (`osx-arm64`). Install [Pixi](https://pixi.sh/), then create a
-project with the three channels and add Mojo and the bindings:
-
-```sh
-pixi init solver-project --platform linux-64 --platform linux-aarch64 \
-  --platform osx-arm64 -c https://conda.modular.com/max \
-  -c https://repo.prefix.dev/modular-community -c conda-forge
-cd solver-project
-pixi add "mojo==1.1.0" "cvc5_mojo==1.4.1.0"
-```
-
-Save the program above as `main.mojo` and run it with
-`pixi run --locked mojo run main.mojo`. The package includes cvc5's native
-solver and parser libraries, and installs apn_mojo 1.0.1 for exact integers
-and fractions; no `-I` flag or library path is needed. See
-[installation](docs/content/start/installation.md) and the
-[release notes](docs/content/releases.md).
+This checkout targets **cvc5 1.5.0**, **Mojo 1.3.0** and **APN Mojo 1.0.3**.
+The 1.5.0.0 package is in testing for Mojo Forge. Use the checkout below
+to try it. See the [migration notes](docs/content/releases.md) for changes
+to grammar ownership, solver construction and query interruption.
 
 ## Work from a checkout
 
@@ -61,23 +39,25 @@ To change the bindings or the generator, get the source and its
 dependencies:
 
 ```sh
-git clone https://github.com/Spellbound-Mojo/cvc5_mojo.git
+git clone --branch upgrade/cvc5-1.5.0 https://github.com/Spellbound-Mojo/cvc5_mojo.git
 cd cvc5_mojo
 pixi install --locked
-pixi run --locked generate   # downloads and checks cvc5 1.4.1, then regenerates
+pixi run --locked generate   # downloads and checks cvc5 1.5.0, then regenerates
 pixi run --locked mojo run -I src docs/examples/quickstart.mojo
 ```
 
 Run the commands from the repository root. `--locked` keeps every dependency
-at the version in `pixi.lock`, including APN Mojo 1.0.2 from modular-community.
-Each platform has its own native archive; see
+at the version in `pixi.lock`, including APN Mojo 1.0.3 from Mojo Forge.
+Each platform has its own native archive. See
 [platform validation](docs/content/architecture/packaging.md#platform-validation).
 
 ## What the bindings cover
 
-- **Python's base API.** 392 of the 458 methods of cvc5's Python API are
-  generated, across all 19 base API types. The others are the 65 deprecated
-  methods and `Term.toPythonObj`.
+- **Python's base API.** 394 of the 395 methods of cvc5's Python API are
+  available across all 20 base API types. Use the typed getters in place of
+  Python's `Term.toPythonObj`.
+- **Query interruption.** Connect a [`Terminator`](docs/content/reference/terminator.md)
+  to a solver and interrupt a query without discarding the solver.
 - **Plugin callbacks.** Implement the `Plugin` trait to supply lemmas or
   observe learned clauses and theory lemmas during solving. See the
   [plugin tutorial](docs/content/reference/plugin.md).
@@ -86,10 +66,10 @@ Each platform has its own native archive; see
   [oracle tutorial](docs/content/reference/oracles.md).
 - **Numbers of any size.** Integers and fractions are apn_mojo's `Integer`
   and `Rational`.
-- **cvc5's own tests.** 366 of cvc5's 377 Python unit tests are translated to
-  Mojo and pass. 22 of its 23 Python examples run: 21 reproduce the official
-  Python output exactly; the floating-point example validates its models
-  and matches the solver results and explanatory text. Nine generated
+- **cvc5's own tests.** 375 of cvc5's 391 Python unit tests are translated to
+  Mojo and pass. 22 of its 23 Python examples run. Of these, 21 reproduce the official
+  Python output exactly. The floating-point example validates its models
+  and matches the solver results and explanatory text. Ten generated
   compile-failure fixtures separately check arguments that Mojo rejects before execution.
 
 ## How the bindings are made

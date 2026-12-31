@@ -18,7 +18,8 @@ import re
 from . import config, cpp_api, reference
 
 PXI = "src/api/python/cvc5.pxi"
-CLASS_RE = re.compile(r"^cdef class (\w+)")
+# Skip private Cython helpers such as _TerminatorConnection.
+CLASS_RE = re.compile(r"^cdef class ((?!_)\w+)")
 DEF_RE = re.compile(r"^    (?:def|cpdef)\s+(?:[\w\[\]]+\s+)?(\w+)\s*\(")
 DECORATOR_RE = re.compile(r"^    @(\w+)")
 CPP_CALL_RE = re.compile(r"\bc\w*\s*(?:\.|->|\[0\]\.)\s*(\w+)\s*\(")

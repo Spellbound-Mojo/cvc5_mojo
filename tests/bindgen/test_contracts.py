@@ -117,9 +117,8 @@ class GenerationTests(unittest.TestCase):
                 self.assertIn(', self._anchor.value())', receipts[0])
                 self.assertNotIn('__ANCHOR_', '\n'.join(emitted))
 
-        # Solver.mkSkolem delegates to a TermManager method, but the actual
-        # Solver receiver supplies the anchor under this hypothetical policy.
-        emitted = gen_api._method_lines(model, 'Solver', 'mkSkolem', model.method('Solver', 'mkSkolem'), '')
+        # A direct Solver builder must propagate the same hypothetical anchor.
+        emitted = gen_api._method_lines(model, 'Solver', 'simplify', model.method('Solver', 'simplify'), '')
         receipts = [line for line in emitted if 'Term._received(' in line]
         self.assertTrue(receipts)
         self.assertTrue(all(', self._o)' in line for line in receipts))

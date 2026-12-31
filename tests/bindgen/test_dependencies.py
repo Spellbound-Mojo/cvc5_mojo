@@ -36,6 +36,16 @@ class InstalledDependencyTests(unittest.TestCase):
         actual = config.apn_installed()
         self.assertEqual(actual, {k: v for k, v in self.record.items() if k != 'files'})
 
+    def test_forge_package_fingerprints_nested_modules(self):
+        self.artifact.unlink()
+        source = self.package / 'apn_mojo'
+        (source / 'integer').mkdir(parents=True)
+        files = [source / '__init__.mojo', source / 'integer' / 'value.mojo']
+        for path in files:
+            path.write_text('# module')
+        self.assertEqual(config.apn_inputs(), files)
+        self.assertEqual(config.apn_installed()['version'], self.record['version'])
+
     def test_missing_artifact_does_not_accept_metadata_alone(self):
         self.artifact.unlink()
         with self.assertRaisesRegex(RuntimeError, 'pixi install --locked'):

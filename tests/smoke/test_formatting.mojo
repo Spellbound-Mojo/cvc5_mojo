@@ -68,7 +68,7 @@ def native_values() raises:
     synth.setOption("sygus", "true")
     synth.setLogic("ALL")
     var start = tm.mkVar(boolean, "G")
-    var grammar = synth.mkGrammar([], [start])
+    var grammar = tm.mkGrammar([], [start])
     grammar.addRule(start, tm.mkTrue())
     begin["formatting:Grammar"]()
     compare(grammar, grammar.toString())

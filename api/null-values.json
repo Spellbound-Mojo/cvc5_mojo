@@ -1,5 +1,5 @@
 {
- "cvc5": "1.4.1",
+ "cvc5": "1.5.0",
  "classes": {
   "Command": {
    "text": "null"
@@ -87,6 +87,10 @@
     "name": "UNKNOWN"
    },
    "getRewriteRule": {
+    "kind": "unsafe",
+    "signal": 11
+   },
+   "getAnnotationId": {
     "kind": "unsafe",
     "signal": 11
    },

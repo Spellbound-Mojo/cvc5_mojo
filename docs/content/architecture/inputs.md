@@ -6,7 +6,7 @@ Every input comes from the cvc5 release pinned in `cvc5-version.toml`.
 
 - **The official shared-library builds** provide the headers and native
   libraries for Linux x86-64, Linux ARM64, and macOS Apple Silicon. The host build is used for C ABI
-  extraction and tests; both archives supply packaging inventories.
+  extraction and tests. All three archives supply packaging inventories.
 - **The source archive of the same tag** provides the C API implementation,
   the Python bindings, and the Python tests and examples. Only the paths
   listed in `bindgen/fetch.py` are extracted.
@@ -18,13 +18,13 @@ of facts. The last column says how those facts are checked or used.
 
 | Input | Extractor | Facts | Check |
 |---|---|---|---|
-| `include/cvc5/c/*.h` and the enum headers | `bindgen.c_headers` | 476 C functions, each with its signature, section, deprecation, and doc comment | A generated C file assigns every function to a pointer of exactly the parsed type, and it must compile with `-Werror` |
+| `include/cvc5/c/*.h` and the enum headers | `bindgen.c_headers` | 479 C functions, each with its signature, section, deprecation, and doc comment | A generated C file assigns every function to a pointer of exactly the parsed type, and it must compile with `-Werror` |
 | The same headers | `bindgen.c_headers.types` | The C types the signatures use: handles, opaque structs, structs with a visible layout, and enums | For each type it maps, `bindgen.gen_raw` compiles a static assertion of its size, and of its signedness where that matters |
 | The same headers | `bindgen.c_headers.layouts` | The fields of the structs with a visible layout, with their offsets and sizes. Also the values of the C enums that only those fields use (`Cvc5OptionInfoKind`) | A generated C program checks each parsed field type with `__builtin_types_compatible_p`, then prints every offset, size, and value. Layouts are never computed from the parse |
 | `lib/libcvc5*.so` / `lib/libcvc5*.dylib` | `bindgen.c_library` | For each C function, the library that exports it | LLVM exported-symbol tables, checked across all pinned platforms. Missing or conflicting exports fail extraction |
 | Kind header comments | `bindgen.enums` | Operator descriptions in `enum_docs.Kind` | Tutorial directives require names and descriptions in the snapshot |
 | `src/options/*_options.toml` and the pinned binary | `bindgen.options` | Option names, aliases, defaults, value kinds, bounds, modes, and descriptions | The C metadata reader compiles against pinned headers; every reported name must join to a source declaration |
-| Enum headers | `bindgen.enums` | 14 enums, 1,158 values | A generated C program runs and prints every enumerator. Values are never parsed |
+| Enum headers | `bindgen.enums` | 15 enums, 1,205 values | A generated C program runs and prints every enumerator. Values are never parsed |
 | `src/api/c/cvc5.cpp` and `cvc5_parser.cpp` | `bindgen.c_impl` | For each C function, the C++ API methods it calls | The completeness gate, which fails when a Python method joins no C function. Functions that call no C++ API method, such as `cvc5_term_copy`, have an empty list |
 | The same files | `bindgen.c_impl.null_tested` | For each C function, the pointer parameters its body tests for NULL (`null_tested` in the snapshot). These accept NULL, although the header does not say so | Where Python's default is `None`, `bindgen.gen_api` makes such a `const char*` an `Optional[String]`, and `test_api.mojo` passes `None` |
 | `src/api/c/cvc5_c_structs.cpp`, its header, and `cvc5_parser.cpp` | `bindgen.c_impl.handles` | For each handle type, its exporters and ownership mode; solver allocation and release protocol | Structural checks plus lifetime and retention regressions |
@@ -32,12 +32,12 @@ of facts. The last column says how those facts are checked or used.
 | Pinned official Python wheel | `bindgen.oracle.null_values` | Null-object formatting, in `api/null-values.json` | Isolated probes record text, errors, or signals; all null Writable classes have Mojo regressions |
 | `src/api/python/cvc5.pxd` | `bindgen.cpp_api` | The C++ API vocabulary (344 method names) | Used as a filter, so helper calls such as `push_back` never join |
 | The same file | `bindgen.cpp_api.maps` | The 4 C++ methods that return or take a `map[K, V]`, which Python turns into dicts (`cpp_maps` in the snapshot) | `bindgen.gen_api` checks `K` and `V` against the element types of the C function's two arrays |
-| `src/api/python/cvc5.pxi` | `bindgen.python_api` | 458 public Python methods in 19 classes, each with its parameters, docstring, deprecation, C++ calls, the parameter each argument of those calls reads (`cpp_args`), and delegations. Also the 4 methods that return a C++ string as a Python `int` or `Fraction`, and the class docstrings and constructor parameters | The [completeness gate](join.md#the-completeness-gate) |
-| `test/unit/api/python/` | `bindgen.translate` | 17 unit-test files with 377 tests, translated to Mojo | They run as tests (`pixi run --locked cvc5-tests`) |
+| `src/api/python/cvc5.pxi` | `bindgen.python_api` | 395 public Python methods in 20 classes, each with its parameters, docstring, deprecation, C++ calls, the parameter each argument of those calls reads (`cpp_args`), and delegations. Also the 4 methods that return a C++ string as a Python `int` or `Fraction`, and the class docstrings and constructor parameters | The [completeness gate](join.md#the-completeness-gate) |
+| `test/unit/api/python/` | `bindgen.translate` | 17 unit-test files with 391 tests, translated to Mojo | They run as tests (`pixi run --locked cvc5-tests`) |
 | `examples/api/python/` | `bindgen.translate` | 23 examples, translated to Mojo | Each must print what it prints in Python (`pixi run --locked cvc5-tests`) |
-| PyPI `cvc5==1.4.1` (pixi environment `oracle`) | `bindgen.oracle` | What each Python example prints and its exit status, recorded in `tests/cvc5/examples/` | Exact output comparisons, or explicit model checks with identical remaining output, as recorded in `translation.json` |
+| PyPI `cvc5==1.5.0` (pixi environment `oracle`) | `bindgen.oracle` | What each Python example prints and its exit status, recorded in `tests/cvc5/examples/` | Exact output comparisons, or explicit model checks with identical remaining output, as recorded in `translation.json` |
 
-The counts are for cvc5 1.4.1. The [coverage report](../reference/coverage.md)
+The counts are for cvc5 1.5.0. The [coverage report](../reference/coverage.md)
 always shows the current ones.
 
 ## Why checks matter for regex extraction

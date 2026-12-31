@@ -1,5 +1,5 @@
 {
- "cvc5": "1.4.1",
+ "cvc5": "1.5.0",
  "calls": [
   "cvc5_add_plugin",
   "cvc5_add_sygus_assume",
@@ -213,6 +213,8 @@
   "cvc5_parser_set_str_input",
   "cvc5_pop",
   "cvc5_proof_copy",
+  "cvc5_proof_get_annotation_id",
+  "cvc5_proof_get_argument_to_string",
   "cvc5_proof_get_arguments",
   "cvc5_proof_get_children",
   "cvc5_proof_get_result",
@@ -238,6 +240,7 @@
   "cvc5_set_info",
   "cvc5_set_logic",
   "cvc5_set_option",
+  "cvc5_set_terminator",
   "cvc5_simplify",
   "cvc5_sm_get_declared_sorts",
   "cvc5_sm_get_declared_terms",

@@ -1,7 +1,7 @@
 # Tutorial: cvc5's examples in Mojo
 
 Each program on this page is one of cvc5's own Python examples, from
-`examples/api/python` in the cvc5 1.4.1 sources, translated to Mojo by
+`examples/api/python` in the cvc5 1.5.0 sources, translated to Mojo by
 `bindgen.translate`. The programs are generated, not edited by hand.
 `pixi run --locked cvc5-tests` builds each one and compares its output with
 the official Python bindings. Most examples match exactly. The floating-point

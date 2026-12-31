@@ -303,8 +303,8 @@ empty list for `modes`.
 
 Python's `int` is `Int` for int64 options and `UInt64` for uint64 options.
 For example, `bv-abstraction-size` has the maximum 2^64−1. An `OptionInfo`
-prints as Python prints the dict. For all 535 options of cvc5 1.4.1, the
-printed lines are identical to those of the official Python bindings.
+uses the same field names as the Python dictionary. The cvc5 1.5.0
+snapshot records 529 distinct options. `getOptionNames()` also lists aliases.
 
 **Big numbers.** A fragment can also add overloads to a generated method.
 Python takes some inputs as an `int` of any size or as a `Fraction`.

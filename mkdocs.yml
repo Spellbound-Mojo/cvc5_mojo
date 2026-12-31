@@ -97,6 +97,7 @@ nav:
       - Statistics: reference/statistics.md
       - Parser: reference/parser.md
       - Plugin: reference/plugin.md
+      - Terminator: reference/terminator.md
       - Enums: reference/enums.md
       - Coverage report: reference/coverage.md
       - Solver options: reference/options.md

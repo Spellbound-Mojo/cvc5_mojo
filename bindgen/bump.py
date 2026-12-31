@@ -2,7 +2,7 @@
 
 Resolves the release tag and commit, downloads the binary and source
 archives, computes their sha256, and rewrites cvc5-version.toml, the
-context of recipes/cvc5_mojo/recipe.yaml and the PyPI pin of the oracle
+context of recipe/recipe.yaml and the PyPI pin of the oracle
 environment in pixi.toml. Run `pixi run generate` afterwards and review
 `pixi run --locked api-diff`.
 
@@ -28,7 +28,7 @@ from . import config
 REPO = "cvc5/cvc5"
 BINARY_ARCHITECTURES = {("Linux", "x86_64"): "linux-64", ("Linux", "arm64"): "linux-aarch64",
                         ("macOS", "arm64"): "osx-arm64"}
-RECIPE = config.ROOT / "recipes" / "cvc5_mojo" / "recipe.yaml"
+RECIPE = config.ROOT / "recipe" / "recipe.yaml"
 
 
 def _api(path):

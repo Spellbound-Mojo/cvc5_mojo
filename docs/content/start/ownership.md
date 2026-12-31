@@ -38,10 +38,10 @@ according to the rule that cvc5 applies to it:
 
 <!-- coverage: handles -->
 
-- **`own`.** The returned reference already belongs to the caller. Objects
+- **`own`.** The returned reference already belongs to the caller. Objects such as terms and grammars
   made by the term manager keep it alive themselves, so a term stays valid
   after every `TermManager` value is gone.
-- **`anchor`.** Solver results, synthesis results, proofs, and grammars adopt
+- **`anchor`.** Solver results, synthesis results, and proofs adopt
   the returned reference and keep the solver alive. Their final release
   deregisters the native handle. Discarded results therefore do not accumulate
   in a live solver. Retaining one of these values also retains the solver's
@@ -50,7 +50,7 @@ according to the rule that cvc5 applies to it:
 The rule for each type is read from cvc5's sources for every release; see
 [runtime](../architecture/runtime.md#handle-ownership).
 
-Plugin registrations also own Mojo state that native reference counts cannot
+Plugin and terminator registrations also own Mojo state that native reference counts cannot
 see. Solvers and parsers share that storage, and parsed commands retain their
 parser's Mojo state. This keeps callbacks alive when the native solver
 outlives its original wrapper. See [plugin ownership](../reference/plugin.md#ownership-and-errors).
@@ -75,7 +75,7 @@ raising. See [formatting contracts](../architecture/single-pass-formatting.md).
 
 <!-- example: docs/examples/errors.mojo -->
 
-cvc5 1.4.1 records errors per thread instead of terminating the process. That
+cvc5 1.5.0 records errors per thread instead of terminating the process. That
 is why it is the oldest supported release; see
 [the cvc5 C API](../architecture/c-api.md#errors).
 

@@ -5,7 +5,7 @@ how each one was established.
 
 ## Errors
 
-**cvc5 1.4.1 records errors per thread.** A failing call returns a default
+**cvc5 1.5.0 records errors per thread.** A failing call returns a default
 value (`NULL`, `false`, or `0`). The error is then visible through three
 functions:
 
@@ -37,8 +37,8 @@ returned=(nil) has_error=1 msg="expecting an arithmetic subterm"
 after reset has_error=0
 ```
 
-Bindings cannot turn a process exit into an exception. This makes 1.4.1 the
-oldest supported release.
+Bindings cannot turn a process exit into an exception. The first version these bindings
+supported was 1.4.1. This checkout requires the exact 1.5.0 release.
 
 ## Object lifetimes
 
@@ -46,10 +46,10 @@ The documentation of `cvc5_term_manager_delete` and `cvc5_delete` in
 `cvc5.h` gives these rules, and the implementation confirms them:
 
 - **Term-manager objects.** Objects created through a term manager (sorts,
-  terms, operators, datatypes, and statistics) keep it alive. They stay valid
+  terms, operators, datatypes, grammars, and statistics) keep it alive. They stay valid
   until released, even after `cvc5_term_manager_delete`.
   `cvc5_term_manager_release` releases all of them at once.
-- **Solver objects.** Results, synthesis results, proofs, and grammars are
+- **Solver objects.** Results, synthesis results, and proofs are
   managed by the solver. Deleting the solver drops one reference to each,
   which frees those that nobody copied. A copied object outlives the solver.
   Proofs also keep the term manager alive.
@@ -73,23 +73,23 @@ Linux. The libc++ builds need `libc++.so.1`, `libc++abi.so.1`, and
 - `lib/`, with `libcvc5`, `libcvc5parser`, GMP, MPFR, and LibPoly;
 - the licenses.
 
-Each shared library is stored as three full copies, not as symlinks:
-`.so`, `.so.1`, and `.so.1.4.1`. For libcvc5, each copy is about 34 MB.
+The archive stores separate copies of `libcvc5.so`, `libcvc5.so.1` and
+`libcvc5.so.1.5.0`. Each copy is about 23 MB on Linux x86-64.
 
 **RUNPATH.** `libcvc5.so` has RUNPATH `$ORIGIN/../lib`.
 
-**Python package.** PyPI's `cvc5` is at the same version, 1.4.1. It provides
+**Python package.** PyPI's `cvc5` is at the same version, 1.5.0. It provides
 the oracle environment for
 [differential tests](verification.md#test-layers).
 
 ## Size of the API
 
-For cvc5 1.4.1:
+For cvc5 1.5.0:
 
 | Part | Size |
 |---|---|
-| C API | 476 functions in 22 sections, including 19 declared in the enum headers |
-| Python base API | 458 public methods in 19 classes |
-| Enums | 14, with 1,158 values |
+| C API | 479 functions in 22 sections, including 21 declared in the enum headers |
+| Python base API | 395 public methods in 20 classes |
+| Enums | 15, with 1,205 values |
 
 The [coverage report](../reference/coverage.md) has the current breakdown.

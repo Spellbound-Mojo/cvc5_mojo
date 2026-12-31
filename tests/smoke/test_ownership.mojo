@@ -132,8 +132,8 @@ def detached_grammar() raises -> Grammar:
     var solver = Solver(tm)
     solver.setOption("sygus", "true")
     var start = tm.mkVar(tm.getBooleanSort(), "start")
-    var first = solver.mkGrammar([], [start])
-    var second = solver.mkGrammar([], [start])
+    var first = tm.mkGrammar([], [start])
+    var second = tm.mkGrammar([], [start])
     second.addRule(start, tm.mkFalse())
     return containers(first, second^)
 

@@ -60,6 +60,9 @@
     "docs/examples/oracles.mojo": {
       "stdout": "increment(3) = 5: unsat\n"
     },
+    "docs/examples/terminator.mojo": {
+      "stdout": "interrupted\nresumed\n"
+    },
     "docs/examples/plugins.mojo": {
       "stdout": "x < 0 with the nonnegative plugin: unsat\n"
     },

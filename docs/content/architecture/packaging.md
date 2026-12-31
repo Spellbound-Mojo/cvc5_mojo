@@ -1,77 +1,43 @@
 # Packaging
 
-Version **1.4.1.0** is published in the
-[modular-community conda channel](https://prefix.dev/channels/modular-community/packages/cvc5_mojo)
-for linux-64, linux-aarch64, and osx-arm64; see [publication](#publication).
-
-The recipe targets source release **1.4.1.1** with Mojo 1.2.0 and the
-published APN Mojo 1.0.2 channel package. Channel publication is pending
-recipe CI and maintainer approval. The 1.4.1.0 platform
-results below describe the earlier release.
+Version **1.5.0.0** targets [Mojo Forge](https://forge.mojolang.org).
+Until publication, use a [checkout](../start/installation.md#work-from-a-checkout)
+or [test a local package](#platform-validation).
 
 ## Channel and recipe
 
-`recipes/cvc5_mojo/recipe.yaml` targets **linux-64, linux-aarch64, and osx-arm64**. It
-downloads the matching official shared build and checksum for each
-platform. The macOS package is for Apple Silicon.
-Intel Macs and 32-bit ARM builds are skipped.
-The [installation guide](../start/installation.md#install-the-package)
-lists the consumer commands.
+Pixi uses the rattler-build backend in `pixi.toml` to build
+`recipe/recipe.yaml`. The recipe selects the official cvc5 1.5.0 shared
+archive for the target platform and verifies its SHA-256 checksum.
 
-- **Compiler.** Build and host environments use Mojo 1.2.0. The run
-  requirement, `pin_compatible('mojo-compiler', upper_bound='x.x')`,
-  renders as `>=1.2.0,<1.3.0a0`: any Mojo 1.2 patch release. A precompiled
-  `.mojoc` is tied to its compiler's minor version, so a new Mojo minor
-  needs a new build.
-- **Package format.** The precompiled module is installed at
-  `$PREFIX/lib/mojo/cvc5_mojo.mojoc`.
-- **Tests.** The recipe runs five programs from the tagged source against
-  the installed packages, without `-I`: `tests/smoke/test_smoke.mojo`,
-  `test_lifetimes.mojo`, and `test_api.mojo` (APN values, statistics, and
-  the parser), and `docs/examples/plugins.mojo` and `oracles.mojo`
-  (callbacks). Native libraries are found through `$CONDA_PREFIX`; see
-  [loading the library](runtime.md#loading-the-library).
-- **Build tools.** Python and LLVM's tools stage and inspect the native
-  libraries. They are build dependencies, not new binding runtime APIs.
+The build, host and run environments pin Mojo Compiler 1.3.0. The recipe
+precompiles the bindings with warnings treated as errors and installs
+`$PREFIX/lib/mojo/cvc5_mojo.mojoc`. Rebuild this module after a compiler
+upgrade.
 
 ## Version and source
 
-The version is cvc5's version followed by a bindings revision:
-`1.4.1.0` binds cvc5 1.4.1; `1.4.1.1` would change only the bindings.
-`pixi.toml` and the recipe use the same version. An upstream `bump` moves
-both to the new cvc5 version with revision zero.
+The first three version components identify the cvc5 release. The final
+component is the binding revision. `pixi.toml` supplies the workspace
+version. `bindgen.bump` updates the solver pin, checksums and recipe
+when moving to another cvc5 release. See [upgrading cvc5](upgrades.md).
 
-The recipe builds from the tag `v${{ version }}`, for the `v1.4.1.1` release, of
-[Spellbound-Mojo/cvc5_mojo](https://github.com/Spellbound-Mojo/cvc5_mojo).
-For each release, before submitting the recipe:
-
-1. Review and commit the release contents, including generated files.
-2. Push the release commit to the public repository and tag it
-   `v<version>`; keep published release tags fixed.
-3. Build the recipe from that tag, on an ARM runner too (the `Linux ARM64`
-   workflow with `source: tag`), and record the resolved commit in the
-   release notes or channel PR.
-
-For local recipe validation before publication, use a temporary recipe
-whose first source is the working tree, with `path` and
-`use_gitignore: true`. Preserve the checked upstream archive URL and hash.
-Do not submit that local-source recipe to the channel.
+The recipe builds the bindings from the repository checkout (`path: ..`).
+A release tag selects the source commit. The workflow checks that the tag
+matches the workspace version before it builds the release.
 
 ## apn_mojo
 
-The [base API](layers.md#base-api) takes and returns apn_mojo's `Integer`
-and `Rational`. The recipe requires version 1.0.2 in build, host, and run
-environments. Version 1.0.2 is published for linux-64, linux-aarch64, and
-osx-arm64 with a `mojo-compiler >=1.2.0,<1.3.0a0` dependency. Local builds and
-ARM CI resolve it directly from modular-community. The checkout uses the
-same version through `pixi.toml` and `pixi.lock`; no APN source build or local
-channel is needed.
+The [base API](layers.md#base-api) takes and returns APN Mojo's `Integer`
+and `Rational`. Both the checkout and the recipe require `apn_mojo` 1.0.3
+from Mojo Forge. This package supplies Mojo source modules. The shared test
+build tracks these files so changes invalidate the cached executable.
 
 ## Bundling libcvc5
 
 The native libraries live in `$PREFIX/lib/cvc5_mojo/lib`, separate from
 other packages' libraries. The staging command is shared by local checks
-and the recipe:
+and the recipe.
 
 ```sh
 pixi run --locked python -m bindgen.package_native \
@@ -99,12 +65,12 @@ The libraries themselves are unchanged, and binary relocation stays
 disabled. Linux uses upstream relative RUNPATHs. macOS uses `@rpath`
 install names with `@loader_path` search paths, preserving the upstream
 code signatures as well as the library bytes. These paths are recorded in
-the inventory. Missing loader-relative dependencies fail staging; absolute
+the inventory. Missing loader-relative dependencies fail staging. Absolute
 system-library references remain external.
 
 `$PREFIX/lib/cvc5_mojo/native-libraries.json` records the shipped libraries,
 aliases, external dependency names, and installed license paths. System
-dependencies stay external:
+dependencies stay external.
 
 - **Linux.** The shipped libraries need glibc 2.33, below the 2.34 that
   Mojo itself needs, and libstdc++ symbols up to `GLIBCXX_3.4.29`, from
@@ -114,39 +80,39 @@ dependencies stay external:
   until the bound rises.
 - **macOS.** The shipped libraries target macOS 11 and link only the
   system `libc++` and `libSystem`. The package declares no minimum macOS
-  version; Mojo's own requirement, macOS 15, applies.
+  version. Mojo's own requirement, macOS 15, applies.
 
 The recipe removes Mojo's `share/max/firstActivation` marker after
 compilation so it is not distributed as package content.
 
 ## Platform validation
 
-| Target | Package build and recipe tests | Native execution |
+On pull requests, pushes to `main` and `upgrade/**`, and manual runs,
+`.github/workflows/publish.yml` builds and checks a package on each native
+runner. The same checks run before tag uploads.
+
+| Target | Runner | Minimum system |
 |---|---|---|
-| `linux-64` | Built and tested locally with `rattler-build` 0.30.0 | The full `test` gate, `docs-test`, and a fresh consumer installation |
-| `linux-aarch64` | Built from the release tag and tested by the `Linux ARM64` workflow on an ARM runner | The recipe's tests: smoke, lifetime, and API tests, and the plugin and oracle examples |
-| `osx-arm64` | Built and tested locally with `rattler-build` 0.30.0 on macOS 26.6.2 (M2 Max) | cvc5's translated tests and examples, the smoke tests other than `test_threads.mojo`, and a fresh consumer installation; see [development](../contributing/development.md#environment) for the Linux-only gates |
+| `linux-64` | Ubuntu x86-64 | glibc 2.34 |
+| `linux-aarch64` | Ubuntu ARM64 | glibc 2.34 |
+| `osx-arm64` | macOS Apple Silicon | macOS 15 |
 
-All targets use cvc5 1.4.1, Mojo 1.1.0, and apn_mojo 1.0.1. `fetch` places
-the host’s solver at `third_party/cvc5` and the other builds at
-`third_party/cvc5-<platform>`. LLVM inspects their exported symbols and
-native dependencies without executing foreign binaries. The C ABI checks
-and Mojo compilation still use the host toolchain.
+To run the checks on the current machine from the repository root, build
+into a local directory and install from that directory in a temporary
+Pixi project. These commands leave the remote channel unchanged.
 
-For the Linux x86-64 archive, staging reduces 113,780,200 bytes of shared
-library files to 37,661,432 bytes: six libraries and twelve relative
-symlinks. This preserves the library bytes and all eight license files.
-These measurements describe that archive, not every platform.
+```sh
+pixi publish --clean --target-channel .cache/pkg-build
+pixi exec --spec python=3.13 python -m scripts.check_package
+```
 
-On 2026-10-13 both local package builds passed the recipe tests. In a
-fresh Pixi project with only the three channels,
-`pixi add "mojo==1.1.0" "cvc5_mojo==1.4.1.0"` resolved apn_mojo 1.0.1, and
-the quickstart, integer, plugin, and oracle examples ran with `mojo run`
-and as a built executable, without `-I` or `CVC5_MOJO_LIBRARY`. In the
-macOS package the aliases are symlinks and the upstream code signatures
-verify. The `Linux ARM64` workflow builds the recipe and runs its tests
-on an ARM runner, the way the channel's CI does: from the checkout on each
-push, and from the release tag on demand.
+The check verifies the installed version, platform and channel, the compiled
+module, license notices, native library checksums and symlinks. It copies
+the smoke, lifetime and API tests and the plugin, oracle and terminator
+examples into the temporary project. Each program runs with `--Werror`,
+without an `-I` path or a `CVC5_MOJO_LIBRARY` override. This exercises
+[default library discovery](runtime.md#loading-the-library) from an
+installed package.
 
 ## Licenses
 
@@ -159,17 +125,12 @@ so the staged files can be checked against the source archive.
 
 ## Publication
 
-[modular/modular-community#399](https://github.com/modular/modular-community/pull/399) added the recipe and was merged on 2026-10-14.
-The channel's CI built and tested the package on all three platforms
-before uploading it:
+Mojo Forge uses the trusted publisher for `Spellbound-Mojo/cvc5_mojo`
+with workflow filename `publish.yml` and no GitHub environment. Only
+a push of a matching `v*` tag can run the upload jobs, and all three
+platforms must pass verification first. Each job authenticates with
+GitHub OIDC, publishes with an attestation, then installs and checks
+the exact version from Mojo Forge.
 
-| Platform | Build |
-|---|---|
-| `linux-64` | `cvc5_mojo-1.4.1.0-hb0f4dca_0` |
-| `linux-aarch64` | `cvc5_mojo-1.4.1.0-he8cfe8b_0` |
-| `osx-arm64` | `cvc5_mojo-1.4.1.0-h60d57d3_0` |
-
-A fresh Pixi project with only the three channels installed the published
-package with `pixi add cvc5_mojo` and ran the quickstart on Linux x86-64. A
-later version needs a new tag and a pull request that updates the recipe in
-modular-community; see [version and source](#version-and-source).
+The [previous 1.4.1.0 package](https://prefix.dev/channels/modular-community/packages/cvc5_mojo)
+was published through modular-community.

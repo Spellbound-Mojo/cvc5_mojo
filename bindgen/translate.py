@@ -264,6 +264,8 @@ class Translator:
         return f"{value}.{node.attr}"
 
     def e_Call(self, node):
+        if ast.unparse(node.func) in ("Terminator", "cvc5.Terminator"):
+            raise Untranslatable("Mojo requires a concrete implementation of the Terminator trait")
         if isinstance(node.func, ast.Name) and node.func.id in self.api.plugins:
             if node.keywords:
                 raise Untranslatable("plugin constructors require positional arguments")
@@ -375,6 +377,10 @@ class Translator:
             return self.types.get(node.id)
         if isinstance(node, ast.Attribute):
             return self.api.fields.get((self.type_of(node.value), node.attr))
+        if isinstance(node, ast.BoolOp) and all(self.type_of(v) == "Bool" for v in node.values):
+            return "Bool"
+        if isinstance(node, ast.Compare):
+            return "Bool"
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             return self.type_of(node.operand)
         if isinstance(node, ast.Constant):
@@ -524,7 +530,7 @@ class Translator:
                 raise Untranslatable(f"slice step in `{ast.unparse(node)}`")
             self.used.add("support.slice")
             start = self.expr(node.slice.lower) if node.slice.lower else "0"
-            stop = self.expr(node.slice.upper) if node.slice.upper else "Int.MAX"
+            stop = self.expr(node.slice.upper) if node.slice.upper else "Int.max"
             return f"_slice({self.as_type(node.value, 'String')}, {start}, {stop})"
         if isinstance(node.slice, ast.Constant) and (self.type_of(node.value), node.slice.value) in self.api.fields:
             return f"{self.expr(node.value)}.{node.slice.value}"
@@ -733,7 +739,24 @@ class Translator:
     def s_Assign(self, node, indent):
         if len(node.targets) != 1:
             raise Untranslatable(f"chained assignment `{ast.unparse(node)}`")
-        target, value = node.targets[0], self._copied(node.value)
+        target = node.targets[0]
+        # Build a fresh item on every iteration, e.g. a list of distinct
+        # anonymous constants in the termination tests.
+        if (isinstance(target, ast.Name) and target.id not in self.declared
+                and isinstance(node.value, ast.ListComp) and len(node.value.generators) == 1):
+            g = node.value.generators[0]
+            item = node.value.elt
+            if (not g.ifs and not g.is_async and ast.unparse(g.target) == "_"
+                    and isinstance(g.iter, ast.Call) and ast.unparse(g.iter.func) == "range"
+                    and not any(isinstance(n, ast.Name) and n.id in ("_", target.id) for n in ast.walk(item))
+                    and (kind := self.type_of(item))):
+                self.used |= self._type_names(kind)
+                self.types[target.id] = f"List[{kind}]"
+                self.declared.add(target.id)
+                return [f"{indent}var {target.id} = List[{kind}]()",
+                        f"{indent}for _ in {self.expr(g.iter)}:",
+                        f"{indent}    {target.id}.append({self.expr(item)})"]
+        value = self._copied(node.value)
         if isinstance(target, ast.Name):
             if self.is_model_value(node.value):
                 self.model_values.add(target.id)
@@ -1105,27 +1128,34 @@ def delegated_methods(snap):
     return out
 
 
-def _plugin_class(node, api):
-    """Translate simple Python Plugin subclasses to shared Mojo trait conformers.
+def _callback_class(node, api):
+    """Translate simple Python callback subclasses to shared Mojo trait conformers.
 
     Constructor parameter types come from the extracted base constructor.
     Fields and helper results are inferred by the ordinary expression translator.
     Unsupported inheritance, dynamic names and changed base calls fail closed.
     """
-    if [ast.unparse(b) for b in node.bases] != ["Plugin"] or node.decorator_list or node.keywords:
-        raise Untranslatable("only undecorated Plugin subclasses are supported")
+    base = ast.unparse(node.bases[0]) if len(node.bases) == 1 else ""
+    if base not in ("Plugin", "Terminator") or node.decorator_list or node.keywords:
+        raise Untranslatable("only undecorated Plugin and Terminator subclasses are supported")
     methods = {m.name: m for m in node.body if isinstance(m, ast.FunctionDef)}
-    if len(methods) != len(node.body) or "__init__" not in methods:
-        raise Untranslatable("plugin class requires methods and an explicit constructor")
+    if len(methods) != len(node.body) - int(ast.get_docstring(node) is not None) or "__init__" not in methods:
+        raise Untranslatable("callback class requires methods and an explicit constructor")
     ctor = methods["__init__"]
-    native_params = reference._split(api.plugin_init)[1:]
-    types = [p.replace("not None", "").strip().split()[0] for p in native_params]
-    if len(ctor.args.args) != len(types) + 1 or any(t not in api.exported for t in types):
-        raise Untranslatable("plugin constructor does not match the typed base constructor")
-    fields, bodies, used = {}, [], {"Plugin"} | set(types)
+    if base == "Terminator":
+        types = [Translator(api, {}).type_of(d) for d in ctor.args.defaults]
+        if len(ctor.args.args) != len(types) + 1 or any(t != "Bool" for t in types):
+            raise Untranslatable("terminator constructor needs Boolean defaults to infer field types")
+    else:
+        native_params = reference._split(api.plugin_init)[1:]
+        types = [p.replace("not None", "").strip().split()[0] for p in native_params]
+        if len(ctor.args.args) != len(types) + 1 or any(t not in api.exported for t in types):
+            raise Untranslatable("plugin constructor does not match the typed base constructor")
+    fields, bodies, used = {}, [], {base} | (set(types) & api.exported)
     for name, original in methods.items():
         fn = copy.deepcopy(original)
-        if fn.decorator_list or fn.args.defaults or fn.args.vararg or fn.args.kwarg or fn.args.kwonlyargs or fn.args.posonlyargs:
+        defaults = fn.args.defaults if base == "Terminator" and name == "__init__" else []
+        if fn.decorator_list or fn.args.defaults != defaults or fn.args.vararg or fn.args.kwarg or fn.args.kwonlyargs or fn.args.posonlyargs:
             raise Untranslatable("plugin methods require simple positional parameters")
         body = []
         for statement in fn.body:
@@ -1144,8 +1174,8 @@ def _plugin_class(node, api):
         t.declared.add(args[0])
         if name == "__init__":
             params = types
-        elif ("Plugin", name) in api.params:
-            variants = api.params["Plugin", name]
+        elif (base, name) in api.params:
+            variants = api.params[base, name]
             if len(variants) != 1:
                 raise Untranslatable("ambiguous plugin callback signature")
             params = list(variants[0])
@@ -1177,7 +1207,9 @@ def _plugin_class(node, api):
             if name == "check":
                 result = "List[Term]"
             convention = "out" if name == "__init__" else "mut"
-            signature = f"def {name}({convention} self" + "".join(f", {a}: {ty}" for a, ty in zip(args[1:], params)) + ") raises"
+            signature = f"def {name}({convention} self" + "".join(
+                f", {a}: {ty}" + (f" = {t.expr(defaults[i])}" if defaults else "")
+                for i, (a, ty) in enumerate(zip(args[1:], params))) + ") raises"
             lines = [signature + (f" -> {result}" if result else "") + ":"] + lines
         bodies += [""] + ["    " + line for line in lines]
         if result:
@@ -1186,7 +1218,7 @@ def _plugin_class(node, api):
         if result:
             api.results[f"ArcPointer[{node.name}]", name] = {result}
     api.plugins[node.name] = types
-    return [f"struct {node.name}(Plugin):"] + [f"    var {n}: {ty}" for n, ty in fields.items()] + bodies, used
+    return [f"struct {node.name}({base}):"] + [f"    var {n}: {ty}" for n, ty in fields.items()] + bodies, used
 
 
 def translate_file(path, api, left_out=None, only=None, compile_failure_line=None):
@@ -1204,7 +1236,7 @@ def translate_file(path, api, left_out=None, only=None, compile_failure_line=Non
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             try:
-                classes[node.name] = (node, *_plugin_class(node, api))
+                classes[node.name] = (node, *_callback_class(node, api))
             except Untranslatable as e:
                 class_errors[node.name] = str(e)
     fixtures, tests, helpers, null_contexts = {}, [], {}, set()

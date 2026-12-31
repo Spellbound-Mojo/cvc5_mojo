@@ -5,6 +5,7 @@ calls at least one generated method per rule of bindgen/gen_api.py and per
 mirrored class.
 """
 
+from std.memory import ArcPointer
 from std.testing import assert_equal, assert_false, assert_true
 
 from apn_mojo import Integer, Rational
@@ -26,6 +27,8 @@ from cvc5_mojo import (
     SymbolManager,
     Term,
     TermManager,
+    Terminator,
+    UnknownExplanation,
 )
 
 
@@ -67,7 +70,7 @@ def statistics() raises:
             untimed += 1
     assert_equal(untimed, 31)
     assert_equal(len(stats.get(False, True)), 47)
-    assert_equal(len(stats.get(True, True)), 505)
+    assert_equal(len(stats.get(True, True)), 506)
 
     # Iteration: every statistic, as (name, Stat) pairs.
     var listed = 0
@@ -76,7 +79,7 @@ def statistics() raises:
         listed += 1
         if name == "LearnedRewrite::lrewCount":
             found = stat.default and stat.internal and len(stat.value[Dict[String, UInt64]]) == 0
-    assert_equal(listed, 505)
+    assert_equal(listed, 506)
     assert_true(found)
 
     # Indexing, and each kind of value: integer, float, string, histogram.
@@ -186,7 +189,7 @@ def options() raises:
     )
     # A uint64 option whose maximum does not fit in Int.
     var size = solver.getOptionInfo("bv-abstraction-size")
-    assert_equal(size.maximum.value()[UInt64], UInt64.MAX)
+    assert_equal(size.maximum.value()[UInt64], UInt64.max)
     assert_equal(
         String(solver.getOptionInfo("deep-restart-factor")),
         "{'name': 'deep-restart-factor', 'aliases': [], 'setByUser': False, 'category': <OptionCategory.EXPERT: 1>, "
@@ -281,7 +284,57 @@ def null_objects() raises:
     assert_equal(raised, 3)
 
 
+struct StopQuery(Terminator):
+    var stop: Bool
+    var fail: Bool
+
+    def __init__(out self, stop: Bool, fail: Bool = False):
+        self.stop = stop
+        self.fail = fail
+
+    def terminate(mut self) raises -> Bool:
+        if self.fail:
+            raise Error("stop query")
+        return self.stop
+
+
+def check_terminator() raises:
+    var tm = TermManager()
+    var solver = Solver(tm)
+    var flag = ArcPointer(StopQuery(True))
+    solver.setTerminator(flag)
+    var result = solver.checkSat()
+    assert_true(result.isUnknown())
+    assert_equal(result.getUnknownExplanation(), UnknownExplanation.INTERRUPTED)
+    flag[].stop = False
+    assert_true(solver.checkSat().isSat())
+
+    # A borrowed solver shares the registry and keeps the new callback alive.
+    var parser = InputParser(solver)
+    parser.getSolver().setTerminator(ArcPointer(StopQuery(True, True)))
+    var caught = False
+    try:
+        _ = solver.checkSat()
+    except e:
+        caught = "stop query" in String(e)
+    assert_true(caught)
+    solver.setTerminator(None)
+    assert_true(solver.checkSat().isSat())
+
+    # One terminator may be shared. Disconnecting it affects only that solver.
+    var other = Solver(tm)
+    flag[].stop = True
+    solver.setTerminator(flag)
+    other.setTerminator(flag)
+    solver.setTerminator(None)
+    assert_true(solver.checkSat().isSat())
+    assert_equal(other.checkSat().getUnknownExplanation(), UnknownExplanation.INTERRUPTED)
+    other.setTerminator(ArcPointer(StopQuery(False)))
+    assert_true(other.checkSat().isSat())
+
+
 def main() raises:
+    check_terminator()
     var tm = TermManager()
     var integer = tm.getIntegerSort()
 
@@ -306,7 +359,7 @@ def main() raises:
     assert_equal(tm.mkTupleSort(integer, integer).getTupleLength(), 2)
 
     # Term methods that build terms, with the results and the error the
-    # official Python bindings give (cvc5 1.4.1, pixi environment `oracle`).
+    # official Python bindings give (cvc5 1.5.0, pixi environment `oracle`).
     var x = tm.mkConst(integer, "x")
     var y = tm.mkConst(integer, "y")
     assert_equal(String(p.notTerm()), "(not p)")
@@ -398,13 +451,13 @@ def main() raises:
         leaves += 1
     assert_equal(leaves, 0)
 
-    # A solver: lists out, statistics, and an alias of a TermManager method.
+    # Assertions and statistics come from the solver. Skolems belong to the term manager.
     var solver = Solver(tm)
     solver.setLogic("QF_LIA")
     solver.assertFormula(tm.mkTerm(Kind.GT, x, tm.mkInteger(0)))
     assert_equal(len(solver.getAssertions()), 1)
     _ = solver.getStatistics()
-    assert_equal(solver.getNumIndicesForSkolemId(SkolemId.PURIFY), tm.getNumIndicesForSkolemId(SkolemId.PURIFY))
+    assert_equal(tm.getNumIndicesForSkolemId(SkolemId.PURIFY), 1)
 
     # A borrowed term manager keeps the solver that returned it alive.
     assert_equal(String(borrowed_term_manager().mkInteger(7)), "7")

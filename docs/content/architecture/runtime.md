@@ -46,9 +46,9 @@ each handle type's ownership mode, `own` or `anchor`, in the last column:
 
 | Exported by | Handle types | The returned reference | Receive |
 |---|---|---|---|
-| term manager (`Cvc5TermManager::export_*`) | Sort, Term, Op, Datatype, DatatypeConstructor, DatatypeSelector, DatatypeDecl, DatatypeConstructorDecl, Stat, and Statistics | belongs to the caller, and the object keeps the term manager alive | `own`: wrap it |
+| term manager (`Cvc5TermManager::export_*`) | Sort, Term, Op, Datatype, DatatypeConstructor, DatatypeSelector, DatatypeDecl, DatatypeConstructorDecl, Stat, Statistics, and Grammar | belongs to the caller, and the object keeps the term manager alive | `own`: wrap it |
 | input parser (`Cvc5InputParser::export_cmd`) | Command | belongs to the caller, and the command keeps the parser alive | `own` |
-| solver (`Cvc5::export_*`) | Result, SynthResult, Proof, and Grammar | initially registered with the solver; final release deregisters it | `anchor`: adopt the reference and retain the solver |
+| solver (`Cvc5::export_*`) | Result, SynthResult, and Proof | initially registered with the solver; final release deregisters it | `anchor`: adopt the reference and retain the solver |
 
 The extracted table for the pinned release:
 
@@ -117,7 +117,7 @@ Synthesis has an additional upstream boundary: repeated synthesis queries
 grow memory with a shared term manager in both the official Python bindings
 and Mojo, including when solvers are recreated. Bounding both solver and term
 manager lifetimes kept memory stable in the regression workload. A retained
-result, proof, or grammar also retains its solver and its associated state;
+result or proof also retains its solver and its associated state;
 applications must release these values to end that lifetime.
 
 The [matched family controls](family-controls.md) reproduce fixed-input

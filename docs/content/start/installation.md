@@ -4,60 +4,31 @@
 
 | Item | Requirement |
 |---|---|
-| Platform | Linux x86-64 (`linux-64`), Linux ARM64 (`linux-aarch64`), or macOS 15+ Apple Silicon (`osx-arm64`); see [platform validation](../architecture/packaging.md#platform-validation) |
-| Compiler | Mojo 1.2.0 in the checkout, pinned through Pixi |
-| Exact numbers | APN Mojo 1.0.2 from modular-community, pinned through Pixi |
-| Solver | cvc5 1.4.1, the matching official shared build: included in the package, and downloaded and checked against its sha256 in a checkout |
+| Platform | Linux x86-64 (`linux-64`) or Linux ARM64 (`linux-aarch64`) with glibc 2.34+, or macOS 15+ Apple Silicon (`osx-arm64`); see [platform validation](../architecture/packaging.md#platform-validation) |
+| Compiler | Mojo 1.3.0 in the checkout, pinned through Pixi |
+| Exact numbers | APN Mojo 1.0.3 from Mojo Forge, pinned through Pixi |
+| Solver | cvc5 1.5.0, the matching official shared build: included in the package, and downloaded and checked against its sha256 in a checkout |
 | Tools | [Pixi](https://pixi.sh), which installs Mojo, and in a checkout also Python and a C compiler |
-
-The Mojo 1.2 upgrade is source release **1.4.1.1**. Use a checkout
-until its channel package is published. The existing channel
-package below still uses Mojo 1.1.0.
 
 ## Install the package
 
-Version **1.4.1.0**, for **Mojo 1.1.0**, is published in the
-[modular-community channel](https://prefix.dev/channels/modular-community/packages/cvc5_mojo).
-Create a consumer project with the release platforms and all three
-channels, then install the bindings and the tested compiler:
+Version **1.5.0.0** targets Mojo Forge. Until publication, use
+[a checkout](#work-from-a-checkout). For an isolated install of the candidate,
+see [package verification](../architecture/packaging.md#platform-validation).
 
-```sh
-pixi init solver-project --platform linux-64 --platform linux-aarch64 \
-  --platform osx-arm64 -c https://conda.modular.com/max \
-  -c https://repo.prefix.dev/modular-community -c conda-forge
-cd solver-project
-pixi add "mojo==1.1.0" "cvc5_mojo==1.4.1.0"
-```
-
-`linux-64` means Intel/AMD x86-64; `linux-aarch64` means 64-bit ARM on
-Linux. `osx-arm64` means Apple Silicon Macs running macOS 15 or later,
-following [Mojo’s macOS requirements](https://mojolang.org/docs/requirements/).
-Intel Macs and 32-bit ARM are not included. Pixi selects the build for the
-current machine. For a project targeting only one platform, include only
-that platform.
-
-The package includes cvc5's native solver and parser libraries and depends
-on apn_mojo 1.0.1. Save the [first-query example](../tutorials/first-query.md)
-as `main.mojo`, then run it from the consumer project:
-
-```sh
-pixi run --locked mojo run main.mojo
-```
-
-Installed-package imports need no `-I src` or `CVC5_MOJO_LIBRARY` override.
-Pixi activates the environment used by the library loader. See the
-[release notes](../releases.md) for the first release's scope and
-[packaging](../architecture/packaging.md) for how the package is built.
+The [older 1.4.1.0 package](https://prefix.dev/channels/modular-community/packages/cvc5_mojo)
+uses Mojo 1.1.0. The [1.4.1.1 source tag](https://github.com/Spellbound-Mojo/cvc5_mojo/tree/v1.4.1.1)
+uses Mojo 1.2.0.
 
 ## Work from a checkout
 
 After installing Pixi, clone the repository and set it up:
 
 ```sh
-git clone https://github.com/Spellbound-Mojo/cvc5_mojo.git
+git clone --branch upgrade/cvc5-1.5.0 https://github.com/Spellbound-Mojo/cvc5_mojo.git
 cd cvc5_mojo
 pixi install --locked
-pixi run --locked generate   # downloads cvc5 1.4.1 into third_party/ and regenerates
+pixi run --locked generate   # downloads cvc5 1.5.0 into third_party/ and regenerates
 ```
 
 Run the commands in this documentation from the repository root. `--locked`
@@ -100,8 +71,8 @@ number library for Mojo. For example, `term.getIntegerValue() == 2**70`
 compares exactly. Import the types with `from apn_mojo import Integer,
 Rational`.
 
-APN Mojo 1.0.2 is published on modular-community for all three supported
-platforms and requires Mojo 1.2. The checkout pins `apn_mojo==1.0.2` in
+APN Mojo 1.0.3 is available from Mojo Forge for all three supported
+platforms and requires Mojo 1.3. The checkout pins `apn_mojo==1.0.3` in
 `pixi.toml`; `pixi.lock` records each platform's package and checksum.
 Install it with the other dependencies:
 
@@ -111,7 +82,7 @@ pixi install --locked
 
 No extra APN import path is needed. Remove old `-I third_party/apn_mojo`
 overrides so they cannot shadow the installed package. Test reports record
-the installed conda build and hash the precompiled artifact.
+the installed conda build and hash the installed Mojo source files.
 See the [APN Mojo documentation](https://spellbound-mojo.github.io/apn_mojo/)
 for the number types themselves.
 

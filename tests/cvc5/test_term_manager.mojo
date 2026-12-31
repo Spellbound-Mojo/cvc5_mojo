@@ -186,20 +186,13 @@ def test_mk_datatype_sort() raises:
     except:
         _raised1 = True
     assert_true(_raised1, "expected an error")
-    var slv = Solver(tm)
-    var _raised2 = False
-    try:
-        slv.getTermManager().mkDatatypeSort(dtypeSpec)
-    except:
-        _raised2 = True
-    assert_true(_raised2, "expected an error")
     var throwsDtypeSpec = tm.mkDatatypeDecl("list")
-    var _raised3 = False
+    var _raised2 = False
     try:
         _ = tm.mkDatatypeSort(throwsDtypeSpec)
     except:
-        _raised3 = True
-    assert_true(_raised3, "expected an error")
+        _raised2 = True
+    assert_true(_raised2, "expected an error")
     var ttm = TermManager()
     dtypeSpec = ttm.mkDatatypeDecl("list")
     cons = ttm.mkDatatypeConstructorDecl("cons")
@@ -207,12 +200,12 @@ def test_mk_datatype_sort() raises:
     dtypeSpec.addConstructor(cons)
     nil = ttm.mkDatatypeConstructorDecl("nil")
     dtypeSpec.addConstructor(nil)
-    var _raised4 = False
+    var _raised3 = False
     try:
         _ = tm.mkDatatypeSort(dtypeSpec)
     except:
-        _raised4 = True
-    assert_true(_raised4, "expected an error")
+        _raised3 = True
+    assert_true(_raised3, "expected an error")
 
 
 def test_mk_datatype_sorts() raises:
@@ -1258,8 +1251,8 @@ def test_mk_string() raises:
     var tm = TermManager()
     _ = tm.mkString("")
     _ = tm.mkString("asdfasdf")
-    (String(tm.mkString("asdf\\nasdf")) == "\"asdf\\u{5c}nasdf\"")
-    (String(tm.mkString("asdf\\u{005c}nasdf", True)) == "\"asdf\\u{5c}nasdf\"")
+    _ = (String(tm.mkString("asdf\\nasdf")) == "\"asdf\\u{5c}nasdf\"")
+    _ = (String(tm.mkString("asdf\\u{005c}nasdf", True)) == "\"asdf\\u{5c}nasdf\"")
     var s = ""
     assert_true((tm.mkString(s).getStringValue() == s))
 
@@ -1688,6 +1681,49 @@ def test_mk_const_array() raises:
     except:
         _raised4 = True
     assert_true(_raised4, "expected an error")
+
+
+def test_mk_grammar() raises:
+    var tm = TermManager()
+    var boolTerm = tm.mkBoolean(True)
+    var boolVar = tm.mkVar(tm.getBooleanSort())
+    var intVar = tm.mkVar(tm.getIntegerSort())
+    _ = tm.mkGrammar([], [intVar])
+    _ = tm.mkGrammar([boolVar], [intVar])
+    var _raised1 = False
+    try:
+        _ = tm.mkGrammar([], [])
+    except:
+        _raised1 = True
+    assert_true(_raised1, "expected an error")
+    var _raised2 = False
+    try:
+        _ = tm.mkGrammar([], [boolTerm])
+    except:
+        _raised2 = True
+    assert_true(_raised2, "expected an error")
+    var _raised3 = False
+    try:
+        _ = tm.mkGrammar([boolTerm], [intVar])
+    except:
+        _raised3 = True
+    assert_true(_raised3, "expected an error")
+    var ttm = TermManager()
+    var boolVar2 = ttm.mkVar(ttm.getBooleanSort())
+    var intVar2 = ttm.mkVar(ttm.getIntegerSort())
+    _ = ttm.mkGrammar([boolVar2], [intVar2])
+    var _raised4 = False
+    try:
+        _ = ttm.mkGrammar([boolVar], [intVar2])
+    except:
+        _raised4 = True
+    assert_true(_raised4, "expected an error")
+    var _raised5 = False
+    try:
+        _ = ttm.mkGrammar([boolVar2], [intVar])
+    except:
+        _raised5 = True
+    assert_true(_raised5, "expected an error")
 
 
 def test_uf_iteration() raises:
@@ -2135,6 +2171,12 @@ def main() raises:
         print("FAIL test_mk_const_array:", e)
         failed += 1
     try:
+        test_mk_grammar()
+        print("PASS test_mk_grammar")
+    except e:
+        print("FAIL test_mk_grammar:", e)
+        failed += 1
+    try:
         test_uf_iteration()
         print("PASS test_uf_iteration")
     except e:
@@ -2147,5 +2189,5 @@ def main() raises:
         print("FAIL test_get_statistics:", e)
         failed += 1
     if failed:
-        raise Error(String(failed, " of 69 tests failed"))
-    print("test_term_manager: 69 tests passed")
+        raise Error(String(failed, " of 70 tests failed"))
+    print("test_term_manager: 70 tests passed")

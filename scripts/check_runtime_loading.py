@@ -169,7 +169,7 @@ def main():
         *[(label, explicit(fixtures / label), name, ['main', 'parser']) for label, name in missing.items()],
     ]
     paths = [*config.PACKAGE_DIR.rglob('*.mojo'), config.SNAPSHOT_FILE, ROOT / 'pixi.lock',
-             ROOT / 'bindgen/gen_raw.py', config.APN_PACKAGE_DIR / 'apn_mojo.mojoc', Path(__file__).resolve(),
+             ROOT / 'bindgen/gen_raw.py', *config.apn_inputs(), Path(__file__).resolve(),
              ROOT / 'scripts/verify_docs_examples.py', ROOT / 'scripts/run_matched_controls.py',
              ROOT / 'tests/smoke/test_loading.mojo', ROOT / 'tests/smoke/test_threads.mojo',
              ROOT / 'tests/smoke/memory_support.mojo', ROOT / 'tests/binding/loading.h']

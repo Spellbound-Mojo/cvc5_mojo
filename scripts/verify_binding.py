@@ -85,7 +85,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     paths = [p for root in ('src', 'bindgen', 'scripts', 'tests') for p in (config.ROOT / root).rglob('*')
              if p.is_file() and p.suffix in ('.py', '.mojo', '.c', '.h', '.toml', '.json')]
-    paths += [config.SNAPSHOT_FILE, config.ROOT / 'pixi.lock', config.APN_PACKAGE_DIR / 'apn_mojo.mojoc']
+    paths += [config.SNAPSHOT_FILE, config.ROOT / 'pixi.lock', *config.apn_inputs()]
     paths += list((config.BINARY_DIR / 'lib').glob('libcvc5*.so'))
     generated = generated_hashes()
     report = dict(tier=args.tier, selected=[name for name, _ in commands], completed=False, passed=False,

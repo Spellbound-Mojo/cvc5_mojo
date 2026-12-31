@@ -61,10 +61,18 @@ def binary_dir(target):
     return BINARY_DIR if target == platform_name() else THIRD_PARTY / ("cvc5-" + target)
 
 
+def apn_inputs():
+    """Fingerprint every module of a Forge install or the legacy compiled package."""
+    source = APN_PACKAGE_DIR / "apn_mojo"
+    if (source / "__init__.mojo").is_file():
+        return sorted(source.rglob("*.mojo"))
+    return [APN_PACKAGE_DIR / "apn_mojo.mojoc"]
+
+
 def apn_installed():
     """Report the installed conda build; Pixi owns its pin and archive hash."""
     records = list((ENV_PREFIX / "conda-meta").glob("apn_mojo-*.json"))
-    if len(records) != 1 or not (APN_PACKAGE_DIR / "apn_mojo.mojoc").is_file():
+    if len(records) != 1 or not all(p.is_file() for p in apn_inputs()):
         raise RuntimeError("apn_mojo is not installed; run pixi install --locked and use pixi run --locked")
     record = json.loads(records[0].read_text())
     return {key: record[key] for key in ("name", "version", "build", "channel", "url", "sha256")

@@ -117,7 +117,7 @@ def is_null[T: AnyType](p: Pointer[T, MutUntrackedOrigin]) -> Bool:
 
 def to_c_int32(value: Int) raises -> Int32:
     """Convert to a C `int32_t`, raising when `value` does not fit."""
-    # Literal bounds: `Int(UInt32.MAX)` folds wrongly in some Mojo 1.1 contexts.
+    # Literal bounds: `Int(UInt32.max)` folds wrongly in some Mojo 1.1 contexts.
     if value < -2147483648 or value > 2147483647:
         raise Error("cvc5_mojo: " + String(value) + " is out of range for int32_t")
     return Int32(value)
@@ -145,7 +145,7 @@ def fits_int_literal(value: IntLiteral) -> Bool:
 def fits_native_integer[dtype: DType](value: Integer) -> Bool:
     """Check exact APN range without narrowing or constructing an error."""
     comptime assert dtype == DType.int64 or dtype == DType.uint64
-    return value >= SIMD[dtype, 1].MIN and value <= SIMD[dtype, 1].MAX
+    return value >= SIMD[dtype, 1].min and value <= SIMD[dtype, 1].max
 
 
 def checked_int_literal(value: IntLiteral) raises -> Int:
@@ -261,12 +261,13 @@ def write_python_repr(mut writer: Some[Writer], s: String):
     var quote = "'"
     if "'" in s and '"' not in s:
         quote = '"'
+    var quote_code = ord('"') if quote == '"' else ord("'")
     writer.write(quote)
     for c in s.codepoints():
         var n = Int(c.to_u32())
         if n == ord("\\"):
             writer.write("\\\\")
-        elif n == ord(quote):
+        elif n == quote_code:
             writer.write("\\", quote)
         elif n == ord("\t"):
             writer.write("\\t")

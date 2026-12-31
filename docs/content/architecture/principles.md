@@ -90,7 +90,7 @@ In scope:
 - plugin callbacks, through Mojo trait implementations;
 - oracle functions, through the `Oracle` trait and `Solver.declareOracleFun`;
 - every C API function, in the raw layer;
-- a modular-community package with libcvc5 bundled
+- a native Mojo Forge package with libcvc5 bundled
   ([packaging](packaging.md)).
 
 Planned, and out of scope until then (see the

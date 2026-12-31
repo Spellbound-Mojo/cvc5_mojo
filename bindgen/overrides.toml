@@ -55,6 +55,7 @@ SymbolManager = { section = "Cvc5SymbolManager", prefix = "cvc5_sm_" }
 InputParser = { section = "Cvc5InputParser", prefix = "cvc5_parser_" }
 Command = { section = "Cvc5Command", prefix = "cvc5_cmd_" }
 Plugin = { section = "Cvc5Plugin", prefix = "cvc5_plugin_", callback = true }
+Terminator = { callback = true }
 
 # Generic rules, tried after the automatic join. `c` lists candidate C
 # functions ({prefix} is the class prefix); the first one that exists wins.
@@ -229,6 +230,13 @@ note = "The C UTF-32 getter has no length. Validate with it, then decode the los
 [methods."Term.toPythonObj"]
 skip = "Converts to Python objects; Mojo has typed getters (getIntegerValue, getRealValue, ...)."
 
+# The terminator uses a function pointer and state, with no C handle.
+[methods."Solver.setTerminator"]
+manual = ["cvc5_set_terminator"]
+
+[methods."Terminator.terminate"]
+manual = []
+
 # Plugins are callbacks from cvc5 into user code.
 [methods."Solver.addPlugin"]
 manual = ["cvc5_add_plugin"]
@@ -257,7 +265,6 @@ manual = ["cvc5_declare_oracle_fun"]
 # longer exists, or that it does not translate anyway, as stale in
 # tests/cvc5/translation.json, and `cvc5-tests` fails on that too.
 [tests]
-"test_symbol_manager.test_constructor" = { reason = "the deprecated `SymbolManager(Solver)` is not mirrored", phase = "compile", match = "cannot be converted from 'Solver' to 'TermManager'" }
 
 # cvc5's Python examples that bindgen.translate translates but whose output
 # cannot match what Python prints under the official bindings, keyed by the

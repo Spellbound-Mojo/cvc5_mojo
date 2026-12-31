@@ -24,8 +24,8 @@ def scalar_outputs(tm: TermManager, raw: Bool) raises:
         api[].cvc5_term_get_real64_value(r64._h, n64.unsafe_ptr().unsafe_offset(1), d64.unsafe_ptr().unsafe_offset(1))
         assert_true(n32[0] == 12345 and n32[2] == 12345 and d32[0] == 12345 and d32[2] == 12345)
         assert_true(n64[0] == 12345 and n64[2] == 12345 and d64[0] == 12345 and d64[2] == 12345)
-        assert_true(n32[1] == Int32.MIN and d32[1] == UInt32.MAX)
-        assert_true(n64[1] == Int64.MIN and d64[1] == UInt64.MAX)
+        assert_true(n32[1] == Int32.min and d32[1] == UInt32.max)
+        assert_true(n64[1] == Int64.min and d64[1] == UInt64.max)
         print("real32", String(n32[1], "/", d32[1]))
         print("real64", String(n64[1], "/", d64[1]))
     else:
@@ -74,7 +74,7 @@ def scalar_outputs(tm: TermManager, raw: Bool) raises:
         api[].cvc5_term_get_cardinality_constraint(constraint._h, out.unsafe_ptr().unsafe_offset(1), upper.unsafe_ptr().unsafe_offset(1))
         assert_true(out[0].ptr == sort._h.ptr and out[2].ptr == sort._h.ptr)
         assert_true(upper[0] == 12345 and upper[2] == 12345)
-        assert_true(api[].cvc5_sort_is_equal(out[1], sort._h) and upper[1] == UInt32.MAX)
+        assert_true(api[].cvc5_sort_is_equal(out[1], sort._h) and upper[1] == UInt32.max)
         print("cardinality", upper[1])
         api[].cvc5_sort_release(out[1])
     else:
@@ -344,8 +344,8 @@ def options(tm: TermManager, raw: Bool) raises:
             assert_true(box.before == 12345 and box.after == 12345)
             assert_true(box.info.is_set_by_user())
             if i == 0:
-                assert_equal(box.info.info_uint_cur(), UInt64.MAX)
-                assert_equal(box.info.info_uint_max(), UInt64.MAX)
+                assert_equal(box.info.info_uint_cur(), UInt64.max)
+                assert_equal(box.info.info_uint_max(), UInt64.max)
                 print("option", i, box.info.info_uint_cur())
             elif i == 1:
                 assert_equal(box.info.info_int_cur(), Int64(-17))
@@ -360,8 +360,8 @@ def options(tm: TermManager, raw: Bool) raises:
             var info = solver.getOptionInfo(names[i])
             assert_true(info.setByUser)
             if i == 0:
-                assert_equal(info.current.value()[UInt64], UInt64.MAX)
-                assert_equal(info.maximum.value()[UInt64], UInt64.MAX)
+                assert_equal(info.current.value()[UInt64], UInt64.max)
+                assert_equal(info.maximum.value()[UInt64], UInt64.max)
                 print("option", i, info.current.value()[UInt64])
             elif i == 1:
                 assert_equal(info.current.value()[Int], -17)

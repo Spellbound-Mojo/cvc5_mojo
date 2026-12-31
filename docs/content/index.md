@@ -9,10 +9,8 @@ over. You build terms with a `TermManager`, assert them on a `Solver`, and
 ask for a satisfiability result, a model, an unsat core, a proof, or a
 synthesized function.
 
-The bindings are generated from the cvc5 release they bind, currently cvc5
-1.4.1. Version 1.4.1.0 is published in the modular-community conda channel
-for Mojo 1.1 on Linux x86-64, Linux ARM64, and macOS Apple Silicon:
-`pixi add cvc5_mojo` installs it.
+This checkout binds cvc5 1.5.0 for Mojo 1.3.0. Use the source checkout
+while the 1.5.0.0 native packages are being tested for Mojo Forge.
 
 <div class="hero-actions" markdown="1">
 [Get started](start/installation.md){ .button .primary }
@@ -50,7 +48,7 @@ Integers and fractions come back exactly, as apn_mojo's `Integer` and
 <div class="card" markdown="1">
 [Tested against cvc5](architecture/verification.md)
 
-366 of cvc5's Python unit tests run in Mojo and pass, alongside the
+375 of cvc5's Python unit tests run in Mojo and pass, alongside the
 project's own tests.
 </div>
 <div class="card" markdown="1">
@@ -77,13 +75,14 @@ when Mojo destroys the value; see [ownership and errors](start/ownership.md).
 
 | Area | Coverage |
 |---|---|
-| Python's base API | 392 of its 458 methods, in all 19 of its classes. The [coverage report](reference/coverage.md#base-api) lists the others. |
+| Python's base API | 394 of its 395 methods, in all 20 of its classes. The [coverage report](reference/coverage.md#base-api) lists the others. |
 | Plugin callbacks | Supply lemmas and observe learned clauses through the [`Plugin` trait](reference/plugin.md) and `Solver.addPlugin`. |
-| Left out | The 65 deprecated methods, each replaced by a `TermManager` method, and `Term.toPythonObj`, which returns Python objects. |
-| Enums | All 14, with Python's member names and values. They print as Python's enums do. |
+| Query interruption | Connect a [`Terminator`](reference/terminator.md) to stop an active query. |
+| Left out | `Term.toPythonObj` returns Python objects. Use the typed getters in Mojo. |
+| Enums | All 15, with Python's member names and values. They print as Python's enums do. |
 | Numbers | Integers of any size are apn_mojo's `Integer`, and fractions are its `Rational`. |
 | Errors | A call that cvc5 rejects raises an `Error` whose message starts with `cvc5: `. |
-| Platforms | Linux x86-64, Linux ARM64, and macOS Apple Silicon with Mojo 1.2.0 and cvc5 1.4.1; [validation status](architecture/packaging.md#platform-validation). Native ARM and macOS execution checks are pending. |
+| Platforms | Linux x86-64, Linux ARM64, and macOS Apple Silicon with Mojo 1.3.0 and cvc5 1.5.0; [validation status](architecture/packaging.md#platform-validation). |
 
 See [support and limitations](guides/status.md) for the details.
 

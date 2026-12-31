@@ -177,7 +177,7 @@ def synthesize(tm: TermManager, index: Int) raises:
     var x = tm.mkVar(integer, "x")
     var start = tm.mkVar(integer, "Start")
     var k = tm.mkInteger(index % 7 + 1)
-    var grammar = solver.mkGrammar([x], [start])
+    var grammar = tm.mkGrammar([x], [start])
     grammar.addRules(start, [x, k, tm.mkTerm(Kind.ADD, x, k), tm.mkTerm(Kind.SUB, x, k)])
     var f = solver.synthFun("f", [x], integer, grammar)
     var v = solver.declareSygusVar("v", integer)

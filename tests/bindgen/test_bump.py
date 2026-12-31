@@ -40,7 +40,7 @@ class BumpTests(unittest.TestCase):
             self.assertEqual(pixi['feature']['oracle']['pypi-dependencies']['cvc5'], '==1.4.2')
             self.assertIn('version: "1.4.2.0"', recipe.read_text())
             self.assertIn('cvc5_version: "1.4.2"', recipe.read_text())
-            self.assertIn('tag: v${{ version }}', recipe.read_text())
+            self.assertIn('  - path: ..', recipe.read_text())
             self.assertIn('sha256: ' + 'a' * 64, recipe.read_text())
             self.assertIn('sha256: ' + 'b' * 64, recipe.read_text())
             self.assertEqual(tomllib.loads(version_file.read_text())['commit'], 'new-commit')
@@ -74,23 +74,24 @@ class BumpTests(unittest.TestCase):
 
     def test_refresh_preserves_bindings_revision_and_rejects_a_moved_tag(self):
         current = config.pinned()
+        revision = current['version'] + '.7'
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             recipe = root / 'recipe.yaml'
-            recipe.write_text(re.sub(r'(?m)^  version: "[^"]+"$', '  version: "1.4.1.7"', bump.RECIPE.read_text()))
+            recipe.write_text(re.sub(r'(?m)^  version: "[^"]+"$', f'  version: "{revision}"', bump.RECIPE.read_text()))
             manifest = root / 'pixi.toml'
-            manifest.write_text(re.sub(r'(?m)^version = "[^"]+"$', 'version = "1.4.1.7"',
+            manifest.write_text(re.sub(r'(?m)^version = "[^"]+"$', f'version = "{revision}"',
                                        (config.ROOT / 'pixi.toml').read_text()))
             version_file = root / 'cvc5-version.toml'
             with (patch.object(config, 'ROOT', root), patch.object(config, 'pinned', return_value=current),
                   patch.object(config, 'VERSION_FILE', version_file), patch.object(bump, 'RECIPE', recipe),
                   patch.object(bump.sys, 'argv', ['bump', '--refresh-binaries']),
-                  patch.object(bump, '_api', return_value=release('1.4.1')),
+                  patch.object(bump, '_api', return_value=release(current['version'])),
                   patch.object(bump, '_commit', return_value=current['commit']) as commit,
                   patch.object(bump, '_sha256') as download, contextlib.redirect_stdout(io.StringIO())):
                 bump.main()
-                self.assertEqual(tomllib.loads(manifest.read_text())['workspace']['version'], '1.4.1.7')
-                self.assertIn('version: "1.4.1.7"', recipe.read_text())
+                self.assertEqual(tomllib.loads(manifest.read_text())['workspace']['version'], revision)
+                self.assertIn(f'version: "{revision}"', recipe.read_text())
                 download.assert_not_called()
                 before = version_file.read_bytes()
                 commit.return_value = 'moved'

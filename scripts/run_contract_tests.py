@@ -122,7 +122,7 @@ def formatting_failure(result, fault):
     """Only the deliberately injected non-raising formatter abort may pass."""
     # Mojo 1.1 abort prints its diagnostic to stdout and emits SIGILL on Linux.
     # A bare signal, another crash, or an unrelated assertion is not evidence.
-    message = ('Cannot construct a String from invalid UTF-8 data' if fault == 'utf8'
+    message = ('invalid UTF-8 at byte index' if fault == 'utf8'
                else "cvc5: invalid argument '42'")
     return (result['returncode'] == -4 and result['stdout'].startswith('ABORT: ')
             and message in result['stdout']
@@ -340,7 +340,7 @@ def main():
     paths += [config.ROOT / 'scripts/owner_construction.py']
     paths += [config.ROOT / f'tests/smoke/test_{name}.mojo' for name in PROGRAMS]
     paths += [config.ROOT / 'tests/binding/return_faults.c', config.ROOT / 'tests/binding/format_faults.c',
-              config.APN_PACKAGE_DIR / 'apn_mojo.mojoc']
+              *config.apn_inputs()]
     paths += [config.ROOT / 'tests/binding/compound.c', config.ROOT / 'tests/binding/support.h',
               config.ROOT / 'tests/smoke/memory_support.mojo', config.ROOT / 'scripts/run_matched_controls.py']
     paths += [config.ROOT / 'tests/binding/sequences.c', config.ROOT / 'scripts/binding_sequences.py',

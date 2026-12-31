@@ -1,5 +1,5 @@
 {
- "cvc5": "1.4.1",
+ "cvc5": "1.5.0",
  "source": "test/unit/api/python",
  "stale": [],
  "files": {
@@ -111,9 +111,11 @@
     "test_null_proof",
     "test_get_rule",
     "test_get_rewrite_rule",
+    "test_get_annotation_id",
     "test_get_result",
     "test_get_children",
     "test_get_arguments",
+    "test_get_argument_to_string",
     "test_eq"
    ],
    "left_out": {},
@@ -206,7 +208,6 @@
     "test_set_option",
     "test_reset_assertions",
     "test_declare_sygus_var",
-    "test_mk_sygus_grammar",
     "test_add_sygus_constraint",
     "test_get_sygus_constraints",
     "test_add_sygus_assume",
@@ -259,10 +260,23 @@
     "test_get_quantifier_elimination_disjunct",
     "test_get_version",
     "test_plugin_unsat",
-    "test_plugin_listen"
+    "test_plugin_listen",
+    "test_terminator_immediate",
+    "test_terminator_never",
+    "test_terminator_reuse",
+    "test_terminator_lifetime",
+    "test_terminator_query_exception",
+    "test_terminator_subsolver"
    ],
    "left_out": {},
-   "not_translated": {}
+   "not_translated": {
+    "test_terminator_not_implemented": "Mojo requires a concrete implementation of the Terminator trait",
+    "test_terminator_exception": "class `TerminatorRaise`: terminator constructor needs Boolean defaults to infer field types",
+    "test_terminator_keyboard_interrupt": "class `TerminatorRaise`: terminator constructor needs Boolean defaults to infer field types",
+    "test_terminator_exception_command": "class `TerminatorRaise`: terminator constructor needs Boolean defaults to infer field types",
+    "test_terminator_shared": "class `TerminatorRaise`: terminator constructor needs Boolean defaults to infer field types",
+    "test_terminator_thread": "ClassDef statement `class TerminatorEvent(Terminator):`"
+   }
   },
   "test_sort.py": {
    "run": [
@@ -330,14 +344,13 @@
   },
   "test_symbol_manager.py": {
    "run": [
+    "test_constructor",
     "test_is_logic_set",
     "test_get_logic",
     "test_get_declared_terms_and_sorts",
     "test_get_named_terms"
    ],
-   "left_out": {
-    "test_constructor": "the deprecated `SymbolManager(Solver)` is not mirrored"
-   },
+   "left_out": {},
    "not_translated": {}
   },
   "test_synth_result.py": {
@@ -463,6 +476,7 @@
     "test_mk_const",
     "test_declare_fun_fresh",
     "test_mk_const_array",
+    "test_mk_grammar",
     "test_uf_iteration",
     "test_get_statistics"
    ],
@@ -576,39 +590,44 @@
   }
  },
  "compile_fail": {
+  "test_symbol_manager__test_constructor__25": {
+   "line": 13,
+   "source": "test_symbol_manager.py:25",
+   "test": "test_constructor"
+  },
   "test_term_manager__test_mk_finite_field_sort__88": {
    "line": 35,
    "source": "test_term_manager.py:88",
    "test": "test_mk_finite_field_sort"
   },
-  "test_term_manager__test_mk_finite_field_elem__485": {
+  "test_term_manager__test_mk_finite_field_elem__482": {
    "line": 20,
-   "source": "test_term_manager.py:485",
+   "source": "test_term_manager.py:482",
    "test": "test_mk_finite_field_elem"
   },
-  "test_term_manager__test_mk_finite_field_elem__506": {
+  "test_term_manager__test_mk_finite_field_elem__503": {
    "line": 43,
-   "source": "test_term_manager.py:506",
+   "source": "test_term_manager.py:503",
    "test": "test_mk_finite_field_elem"
   },
-  "test_term_manager__test_mk_cardinality_constraint__599": {
+  "test_term_manager__test_mk_cardinality_constraint__596": {
    "line": 16,
-   "source": "test_term_manager.py:599",
+   "source": "test_term_manager.py:596",
    "test": "test_mk_cardinality_constraint"
   },
-  "test_term_manager__test_mk_cardinality_constraint__601": {
+  "test_term_manager__test_mk_cardinality_constraint__598": {
    "line": 24,
-   "source": "test_term_manager.py:601",
+   "source": "test_term_manager.py:598",
    "test": "test_mk_cardinality_constraint"
   },
-  "test_term_manager__test_mk_op__667": {
+  "test_term_manager__test_mk_op__664": {
    "line": 13,
-   "source": "test_term_manager.py:667",
+   "source": "test_term_manager.py:664",
    "test": "test_mk_op"
   },
-  "test_term_manager__test_mk_real__817": {
+  "test_term_manager__test_mk_real__814": {
    "line": 126,
-   "source": "test_term_manager.py:817",
+   "source": "test_term_manager.py:814",
    "test": "test_mk_real"
   },
   "example_exceptions__35": {

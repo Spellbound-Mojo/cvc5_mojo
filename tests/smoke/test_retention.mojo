@@ -44,12 +44,12 @@ def grammars(tm: TermManager) raises:
     solver.setOption("sygus", "true")
     var start = tm.mkVar(tm.getBooleanSort(), "Start")
     for _ in range(2000):
-        _ = solver.mkGrammar([], [start])
+        _ = tm.mkGrammar([], [start])
     var before = resident_kb()
     for _ in range(30000):
-        _ = solver.mkGrammar([], [start])
+        _ = tm.mkGrammar([], [start])
     check_growth("grammars", before)
-    assert_true(solver.mkGrammar([], [start]).isNull() == False)
+    assert_true(tm.mkGrammar([], [start]).isNull() == False)
 
 
 def synthesis_round() raises:
@@ -88,7 +88,7 @@ def detached_grammar() raises -> Grammar:
     var solver = Solver(tm)
     solver.setOption("sygus", "true")
     var start = tm.mkVar(tm.getBooleanSort(), "Start")
-    var grammar = solver.mkGrammar([], [start])
+    var grammar = tm.mkGrammar([], [start])
     grammar.addRule(start, tm.mkTrue())
     return grammar
 

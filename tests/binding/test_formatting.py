@@ -44,7 +44,7 @@ class FormattingEvidenceTests(unittest.TestCase):
 
     def test_only_deliberate_matching_abort_is_accepted(self):
         for fault, text in [('native', "cvc5: invalid argument '42'"),
-                            ('utf8', 'Cannot construct a String from invalid UTF-8 data')]:
+                            ('utf8', 'invalid UTF-8 at byte index')]:
             good = dict(returncode=-4, stdout='ABORT: term.mojo:1:1: ' + text, stderr='')
             self.assertTrue(formatting_failure(good, fault))
             for change in [dict(returncode=0), dict(returncode=None), dict(returncode=1),

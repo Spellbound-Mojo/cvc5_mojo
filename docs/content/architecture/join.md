@@ -59,11 +59,11 @@ gets exactly one status. The statuses are tried in this order:
 | `auto` | The join found exactly one C function |
 | `overloaded` | The join found several. Each becomes a Mojo overload |
 | `rule` | A generic rule, such as `__eq__` → `{prefix}is_equal`, or `isNull` → `{prefix}is_null` or a NULL-handle check |
-| `alias` | Delegates to another class, such as `Solver.mkSkolem` → `TermManager.mkSkolem` |
+| `alias` | Delegates to another class, as older cvc5 releases did for `Solver.mkSkolem` |
 | `unresolved` | None of the above applies. The gate fails |
 
-For cvc5 1.4.1, the join alone (statuses `auto` and `overloaded`) resolves
-93.1% of the methods that are neither deprecated nor dunder methods such as
+For cvc5 1.5.0, the join alone (statuses `auto` and `overloaded`) resolves
+89.6% of the methods that are neither deprecated nor dunder methods such as
 `__eq__`. No method is unresolved. The
 [coverage report](../reference/coverage.md) gives the current figures per
 class.

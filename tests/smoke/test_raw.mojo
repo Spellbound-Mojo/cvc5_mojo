@@ -69,7 +69,7 @@ def main() raises:
         assert_false(out_of_range(v, False))
     for v in [-1, 4294967296]:
         assert_true(out_of_range(v, False))
-    var one = 1  # a variable, not a literal: Int(UInt32.MAX) once folded wrongly here
+    var one = 1  # a variable, not a literal: Int(UInt32.max) once folded wrongly here
     assert_false(out_of_range(one, False))
 
     # NULL reaches C: a constant made without a symbol has none.
@@ -89,11 +89,11 @@ def main() raises:
     assert_equal(api.cvc5_term_get_int64_value(minus), Int64(-1234567890123))
     assert_equal(api.cvc5_term_get_int32_value(api.cvc5_mk_integer_int64(tm, -7)), Int32(-7))
     assert_equal(api.cvc5_sort_bv_get_size(api.cvc5_mk_bv_sort(tm, 8)), UInt32(8))
-    var all_ones = api.cvc5_mk_bv_uint64(tm, 64, UInt64.MAX)
+    var all_ones = api.cvc5_mk_bv_uint64(tm, 64, UInt64.max)
     assert_equal(text(api, all_ones), "#b" + String("1") * 64)
-    var digits = c_bytes(String(UInt64.MAX))
+    var digits = c_bytes(String(UInt64.max))
     var largest = api.cvc5_mk_integer(tm, digits.unsafe_ptr())
-    assert_equal(api.cvc5_term_get_uint64_value(largest), UInt64.MAX)
+    assert_equal(api.cvc5_term_get_uint64_value(largest), UInt64.max)
 
     # Integer out-parameters.
     var numerator = Int32(0)
@@ -196,7 +196,7 @@ def main() raises:
     assert_true(info.kind() == Cvc5OptionInfoKind.UINT64)
     assert_equal(info.info_uint_dflt(), 33)
     assert_equal(info.info_uint_min(), 3)
-    assert_equal(info.info_uint_max(), UInt64.MAX)
+    assert_equal(info.info_uint_max(), UInt64.max)
     option_info(api, solver, "deep-restart-factor", info)
     assert_true(info.kind() == Cvc5OptionInfoKind.DOUBLE and info.info_double_has_max())
     assert_equal(info.info_double_cur(), 3.0)

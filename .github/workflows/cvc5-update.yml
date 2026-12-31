@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "cvc5 version, e.g. 1.4.2 (default: latest release)"
+        description: "cvc5 version, e.g. 1.5.0 (default: latest release)"
         required: false
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: prefix-dev/setup-pixi@d3f436a425481402e6a95a1d1fc10331c708cd9e # v0.10.2
         with:
-          pixi-version: v0.81.0
+          pixi-version: v0.87.0
           cache: true
 
       - name: Move the pin
@@ -80,7 +80,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "${branch}"
-          git add cvc5-version.toml pixi.toml pixi.lock recipes/ api/ src/ tests/cvc5/
+          git add cvc5-version.toml pixi.toml pixi.lock recipe/ api/ src/ tests/cvc5/
           git commit -m "Bump cvc5 to ${VERSION}"
           git push --force origin "${branch}"
           {

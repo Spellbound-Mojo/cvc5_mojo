@@ -144,7 +144,7 @@ static Control create(const char *mode, int retain_extra)
     DO(cvc5_set_option(c.solver, "sygus", "true"));
     if (!strcmp(mode, "grammar-reuse"))
     {
-      c.reused = V(cvc5_mk_grammar(c.solver, 0, NULL, 1, &c.start));
+      c.reused = V(cvc5_mk_grammar(c.tm, 0, NULL, 1, &c.start));
       DO(cvc5_grammar_add_rule(c.reused, c.start, c.truth));
     }
   }
@@ -284,7 +284,7 @@ static uint64_t step(Control *c)
     }
     return checksum;
   }
-  Cvc5Grammar grammar = c->reused ? V(cvc5_grammar_copy(c->reused)) : V(cvc5_mk_grammar(c->solver, 0, NULL, 1, &c->start));
+  Cvc5Grammar grammar = c->reused ? V(cvc5_grammar_copy(c->reused)) : V(cvc5_mk_grammar(c->tm, 0, NULL, 1, &c->start));
   if (strcmp(c->mode, "grammar-empty") && strcmp(c->mode, "grammar-reuse"))
     DO(cvc5_grammar_add_rule(grammar, c->start, c->truth));
   Cvc5Grammar copied = V(cvc5_grammar_copy(grammar));

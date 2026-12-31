@@ -22,6 +22,7 @@ works from:
 | `Grammar`, `Proof` | [Grammars and proofs](proofs.md) |
 | `Statistics` | [Statistics](statistics.md) |
 | `SymbolManager`, `InputParser`, `Command` | [Parser](parser.md) |
+| `Terminator` | [Interrupting a query](terminator.md) |
 | `Plugin` | [Plugin](plugin.md) |
 | `Kind`, `SortKind`, and the other enums | [Enums](enums.md) |
 

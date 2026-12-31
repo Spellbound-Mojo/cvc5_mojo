@@ -25,11 +25,15 @@ struct Plugin:
 
 struct _CallbackRegistry(Movable):
     var registrations: List[_CallbackRegistration]
+    var terminator: Optional[_CallbackRegistration]
+    var termination_error: String
     var busy: Bool
     var error: String
 
     def __init__(out self):
         self.registrations = List[_CallbackRegistration]()
+        self.terminator = None
+        self.termination_error = String()
         self.busy = False
         self.error = String()
 
@@ -59,6 +63,12 @@ struct _CallbackCall(Movable):
 
     def __exit__(self) raises:
         self.registry[].busy = False
+        # A failed terminator interrupts only this call. A later query can
+        # use the same solver, including after replacing the callback.
+        if self.registry[].termination_error:
+            var message = self.registry[].termination_error.copy()
+            self.registry[].termination_error = String()
+            raise Error(message)
         self.registry[]._check()
 
 

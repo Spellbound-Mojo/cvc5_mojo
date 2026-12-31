@@ -117,21 +117,21 @@ to preserve exact APN inputs without duplicating native-call implementations.
 `pixi run --locked cvc5-tests` builds and runs cvc5's unit tests, translated
 into `tests/cvc5/`. Every test there must pass. A translated test may fail
 because it relies on Python behavior that cannot exist in Mojo. Leave such a
-test out with an entry in `bindgen/overrides.toml`, keyed by file and test,
-and give the reason, failure phase, and diagnostic fragment:
+test out with an entry in `bindgen/overrides.toml` under `[tests]`, keyed by
+`"module.test_name"`. Give the `reason`, failure `phase` and diagnostic
+fragment to `match`. Run `pixi run --locked generate` after changing the file.
 
-```toml
-[tests]
-"test_symbol_manager.test_constructor" = { reason = "the deprecated SymbolManager(Solver) is not mirrored", phase = "compile", match = "cannot be converted from 'Solver' to 'TermManager'" }
-```
+Check existing exclusions at every upgrade. For example, cvc5 1.5.0
+changed the symbol manager constructor test to expect a type error for
+`SymbolManager(solver)`. The translator can now run the valid constructor
+and generate a separate compiler-rejection fixture for the invalid call.
 
-Then run `pixi run --locked generate`. When the test should pass, fix the
-translator or the bindings instead.
-
-`pixi run --locked cvc5-tests` builds each left-out test on its own, and it
-fails once that test passes, or fails in a different way. Crashes and timeouts
-never satisfy an expected failure. It also fails on an entry for a test that no
-longer exists, or for a test that the translator does not translate anyway.
+Run `pixi run --locked python scripts/run_cvc5_tests.py --compile-fail-only`
+for the compiler-rejection fixtures and any tests excluded at compile time.
+The shared `cvc5-tests` suite checks runtime exclusions. The runner flags an
+excluded test that passes or fails in a different way. Crashes and timeouts
+never satisfy an expected failure. It also flags an entry for a test that no
+longer exists or that the translator cannot translate.
 
 An example whose output cannot match Python's can be left out by its name in
 `[examples]`. For a non-unique model, `[example_checks]` can instead select

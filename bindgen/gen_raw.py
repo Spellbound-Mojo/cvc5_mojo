@@ -306,6 +306,13 @@ def _method(name, b):
         out.append("        self._check()")
     if crossing != "void":
         out.append(f"        return {_result(local, mojo, crossing)}")
+    if name == "cvc5_set_terminator":
+        # A null C callback disconnects the terminator. Do not construct a
+        # null Mojo function value, which would be invalid to call.
+        out += ["", "    def cvc5_set_terminator(self, cvc5: Cvc5, state: Ptr, terminate: NoneType) raises:",
+                '        trace("cvc5_set_terminator")',
+                "        self._cvc5_set_terminator(cvc5.ptr, state, null[NoneType]())",
+                "        self._check()"]
     return out
 
 

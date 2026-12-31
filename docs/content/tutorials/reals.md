@@ -52,7 +52,7 @@ The logic declaration describes the allowed mathematical language; it is
 not a request to approximate expressions that fall outside that language.
 
 For transcendentals, the extra `T` follows the
-[pinned upstream example](https://github.com/cvc5/cvc5/blob/cvc5-1.4.1/examples/api/python/transcendentals.py).
+[pinned upstream example](https://github.com/cvc5/cvc5/blob/cvc5-1.5.0/examples/api/python/transcendentals.py).
 
 ## Exercise: change the domain again
 

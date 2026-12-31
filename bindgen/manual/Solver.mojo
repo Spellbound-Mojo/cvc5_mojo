@@ -16,6 +16,17 @@ from ._c.ffi import Ptr
 
 
 struct Solver:
+    def setTerminator[T: Terminator](self, t: ArcPointer[T]) raises:
+        var registration = _CallbackRegistration(_TerminationState(t, self._o[].callbacks))
+        # The native solver may still use the old callback until the setter
+        # succeeds. Only then release the previous registration.
+        self._o[].api[].cvc5_set_terminator(self._handle(), registration.state, _terminate[T])
+        self._o[].callbacks[].terminator = registration^
+
+    def setTerminator(self, t: NoneType) raises:
+        self._o[].api[].cvc5_set_terminator(self._handle(), null[NoneType](), None)
+        self._o[].callbacks[].terminator = None
+
     def addPlugin[P: Plugin](self, plugin: ArcPointer[P]) raises:
         var registration = _CallbackRegistration(_PluginState(plugin, self._o[].api, self._o[].tm, self._o[].callbacks))
         var state = registration.state.unsafe_bitcast[_PluginState[P]]()
@@ -49,6 +60,25 @@ struct Solver:
         var info = Cvc5OptionInfo()
         self._o[].api[].cvc5_get_option_info(self._handle(), option_c.unsafe_ptr(), Pointer(to=info))
         return OptionInfo(_info=info)
+
+
+struct _TerminationState[T: Terminator](Movable):
+    var target: ArcPointer[Self.T]
+    var registry: Pointer[_CallbackRegistry, MutUntrackedOrigin]
+
+    def __init__(out self, target: ArcPointer[Self.T], registry: ArcPointer[_CallbackRegistry]):
+        self.target = target
+        # The registry owns the registration and outlives the native callback.
+        self.registry = Pointer(to=registry[]).unsafe_origin_cast[MutUntrackedOrigin]()
+
+
+def _terminate[T: Terminator](data: Ptr) abi("C") -> UInt8:
+    var state = data.unsafe_bitcast[_TerminationState[T]]()
+    try:
+        return UInt8(1) if state[].target[].terminate() else UInt8(0)
+    except e:
+        state[].registry[].termination_error = "cvc5_mojo terminator callback: " + String(e)
+        return UInt8(1)
 
 
 trait Oracle(Movable, Deinitable):

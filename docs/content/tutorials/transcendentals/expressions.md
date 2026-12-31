@@ -14,7 +14,7 @@ The program demonstrates exponential, sine, cosine, tangent, and inverse
 sine expressions. It constructs symbolic π with `mkTerm(Kind.PI)`;
 the generated API also provides the `mkPi()` convenience method.
 The pinned upstream test exercises this zero-argument `mkTerm` construction
-too. [Upstream term-construction tests](https://github.com/cvc5/cvc5/blob/cvc5-1.4.1/test/unit/api/python/test_term_manager.py)
+too. [Upstream term-construction tests](https://github.com/cvc5/cvc5/blob/cvc5-1.5.0/test/unit/api/python/test_term_manager.py)
 
 The sort assertions verify construction. They do not claim that every
 equation containing these operators will be decided. In particular, making
@@ -55,7 +55,7 @@ explicitly part of the model.
 
 The solving examples set the logic to `QF_NRAT` before asserting formulas.
 This follows cvc5's
-[pinned transcendental example](https://github.com/cvc5/cvc5/blob/cvc5-1.4.1/examples/api/python/transcendentals.py).
+[pinned transcendental example](https://github.com/cvc5/cvc5/blob/cvc5-1.5.0/examples/api/python/transcendentals.py).
 Keep real variables for the arguments. Constructing a real term does not
 turn a real problem into floating-point arithmetic.
 

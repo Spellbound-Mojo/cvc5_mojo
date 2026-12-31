@@ -43,12 +43,12 @@ class TranslationTests(unittest.TestCase):
     x = tm.mkBoolean(True)
     solver.getValue(x)
     tm.mkTerm(Kind.NOT, x)
-    solver.mkGrammar(x, [x])
+    tm.mkGrammar(x, [x])
 ''')
         self.assertEqual(result['run'], ['test_overloads'])
         self.assertIn('solver.getValue(x)', result['text'])
         self.assertIn('tm.mkTerm(Kind.NOT, x)', result['text'])
-        self.assertIn('solver.mkGrammar(_collect_Term(x), [x])', result['text'])
+        self.assertIn('tm.mkGrammar(_collect_Term(x), [x])', result['text'])
 
     def test_mutating_a_record_field_list_prevents_fixed_unpacking(self):
         source = '''def test_record():

@@ -262,16 +262,16 @@ class Model:
         for cls, info in snap["python"].items():
             if all(m["binding"]["status"] in NOT_MIRRORED for m in info["methods"].values()):
                 continue
-            ctype = info["section"]
+            ctype = info.get("section") if info.get("callback") else info["section"]
             self.classes[cls] = {
                 "ctype": ctype,
-                "owner": self.ct[ctype]["kind"] == "opaque",
+                "owner": ctype is not None and self.ct[ctype]["kind"] == "opaque",
                 "callback": info.get("callback", False),
-                "prefix": info["prefix"],
+                "prefix": info.get("prefix", ""),
                 "module": snake(cls),
                 "info": info,
             }
-        self.by_ctype = {c["ctype"]: cls for cls, c in self.classes.items()}
+        self.by_ctype = {c["ctype"]: cls for cls, c in self.classes.items() if c["ctype"]}
         self.owners = sorted(cls for cls, c in self.classes.items() if c["owner"])
         self.anchors = {}
         for cls, c in self.classes.items():
@@ -1528,7 +1528,7 @@ def emit_module(model, cls, methods, version):
     body = emit_class(model, cls, methods)
     if manual.get("extra"):
         body += ["", ""] + manual["extra"]
-    if model.classes[cls]["callback"]:
+    if cls == "Plugin":
         body += _callback_wiring(model)
     text = "\n".join(body)
     code = re.sub(r'"""(.*?)"""', "", text, flags=re.S)  # names in docstrings need no import

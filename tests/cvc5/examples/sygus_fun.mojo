@@ -52,7 +52,7 @@ def main() raises:
     var And = tm.mkTerm(Kind.AND, start_bool, start_bool)
     var Not = tm.mkTerm(Kind.NOT, start_bool)
     var leq = tm.mkTerm(Kind.LEQ, start, start)
-    var g = slv.mkGrammar([x, y], [start, start_bool])
+    var g = tm.mkGrammar([x, y], [start, start_bool])
     g.addRules(start, [zero, one, x, y, plus, minus, ite])
     g.addRules(start_bool, [And, Not, leq])
     var max = slv.synthFun("max", [x, y], integer, g)

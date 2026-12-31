@@ -18,9 +18,9 @@ The project defines these pixi environments:
 
 | Environment | Contents | Used for |
 |---|---|---|
-| `default` | Mojo 1.2.0, APN Mojo 1.0.2 from modular-community, Python, LLVM tools, and a C compiler (glibc ≥ 2.34 sysroot on Linux) | The generator, tests, and packaging |
+| `default` | Mojo 1.3.0, APN Mojo 1.0.3 from Mojo Forge, Python, LLVM tools, and a C compiler (glibc ≥ 2.34 sysroot on Linux) | The generator, tests, and packaging |
 | `docs` | Python, MkDocs 1.6.1, and Pygments 2.19.2 | Building and checking this site |
-| `oracle` | Python with PyPI `cvc5==1.4.1` | Differential tests against the official bindings |
+| `oracle` | Python with PyPI `cvc5==1.5.0` | Differential tests against the official bindings |
 
 APN is a locked channel dependency installed by `pixi install --locked`. See
 [APN setup](../start/installation.md#big-numbers-apn_mojo).
@@ -57,7 +57,7 @@ Linux, as CI checks them.
 | `docs/examples/`, `docs/examples.json` | The runnable examples and their expected output |
 | `docs/theme/`, `docs/hooks.py` | The site theme and the MkDocs hooks |
 | `scripts/` | The documentation tooling (the audit, the site check, and the example runner) and the runner of the translated cvc5 tests |
-| `recipes/cvc5_mojo/` | The conda recipe for modular-community; its tests run programs from `tests/smoke/` and `docs/examples/` |
+| `recipe/` | The native recipe for Mojo Forge; its tests run programs from `tests/smoke/` and `docs/examples/` |
 | `third_party/` | The downloaded cvc5 release and source archive. Git ignores this directory. |
 
 ## Verification gates
@@ -71,7 +71,7 @@ Mojo fixtures, with `-O0` and assertions enabled. Smoke tests, contracts,
 loader scenarios, upstream tests, documentation examples, model sensitivity
 controls and benchmark semantic checks use that same executable in fresh
 processes. C reference programs and fault-injection libraries build separately.
-APN is installed as a precompiled channel package during dependency setup.
+Pixi installs APN Mojo source modules from Mojo Forge during dependency setup.
 
 The executable is `build/shared-tests/tests`. Its receipt checks source,
 dependency and artifact hashes; unchanged reruns compile nothing. Use
@@ -156,7 +156,7 @@ These commands intentionally perform additional compilations.
 5. **Document in the same change.** Design decisions go on this site, not in
    notes elsewhere. See [maintaining the docs](documentation.md).
 
-## Working with Mojo 1.2 FFI
+## Working with Mojo 1.3 FFI
 
 The generated code and its tests verify these patterns. You can find working
 code in `src/cvc5_mojo/`, which `bindgen/gen_raw.py` and
@@ -245,7 +245,7 @@ code in `src/cvc5_mojo/`, which `bindgen/gen_raw.py` and
   receives NULL. Compare with `==`, as `ffi.is_null` does.
 - **Checking generated code.** `mojo precompile` does not instantiate every
   type. Build and run programs against the package as well as precompiling it.
-  Mojo 1.2 fixes the earlier false recursive-layout error for structures
+  Mojo 1.3 fixes the earlier false recursive-layout error for structures
   whose recursion is behind a pointer.
 - **Integer bounds.** In one context, `Int(UInt32.MAX)` evaluated wrongly: it
   rejected `1` as out of range when it was a variable. Write bounds as
@@ -287,7 +287,7 @@ code in `src/cvc5_mojo/`, which `bindgen/gen_raw.py` and
   docstring summary that breaks the rules above makes `mojo precompile` warn,
   so `--Werror` fails.
 - **Packaging.** `mojo precompile <pkg> -o <file>.mojoc` builds a package.
-  Mojo 1.2 has no `mojo package`.
+  Mojo 1.3 has no `mojo package`.
 - **Stack traces.** `mojo build -debug-level=line-tables` gives symbolized
   traces. See [troubleshooting](../guides/troubleshooting.md#a-crash-without-a-stack-trace).
 

@@ -97,7 +97,7 @@ def inputs():
     paths += list((ROOT / 'bindgen').rglob('*.py'))
     paths += [Path(__file__), ROOT / 'scripts/owner_construction.py', config.TRANSLATION_FILE,
               config.SNAPSHOT_FILE, ROOT / 'docs/examples.json', ROOT / 'pixi.lock',
-              ROOT / 'pixi.toml', config.APN_PACKAGE_DIR / 'apn_mojo.mojoc']
+              ROOT / 'pixi.toml', *config.apn_inputs()]
     compiler = shutil.which('mojo')
     if compiler:
         paths.append(Path(compiler))
@@ -109,8 +109,8 @@ def build(binary=DEFAULT_BINARY, *, timeout=900, rebuild=False):
     from verify_docs_examples import run
     binary = Path(binary).resolve()
     receipt = binary.with_suffix('.json')
-    if not (config.APN_PACKAGE_DIR / 'apn_mojo.mojoc').is_file():
-        raise SystemExit('Prepare dependencies first: pixi run --locked fetch')
+    if not all(p.is_file() for p in config.apn_inputs()):
+        raise SystemExit('Install APN Mojo first with pixi install --locked')
     hashes = inputs()
     if not rebuild and binary.exists() and receipt.exists():
         try:

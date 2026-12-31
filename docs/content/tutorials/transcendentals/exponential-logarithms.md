@@ -23,7 +23,7 @@ These are exact real inequalities. Their proof does not depend on testing
 a selection of positive inputs or on deciding whether a computed float is
 close enough to one. cvc5 documents corresponding positivity and sign
 reasoning in its
-[transcendental proof rules](https://cvc5.github.io/docs/cvc5-1.4.1/api/c/enums/cvc5proofrule.html).
+[transcendental proof rules](https://cvc5.github.io/docs/cvc5-1.5.0/api/c/enums/cvc5proofrule.html).
 
 ## Represent a natural logarithm
 

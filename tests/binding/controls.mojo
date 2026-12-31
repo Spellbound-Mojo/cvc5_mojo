@@ -149,7 +149,7 @@ struct PublicControl(Control):
         elif mode.startswith("grammar"):
             self.solver.setOption("sygus", "true")
             if mode == "grammar-reuse":
-                var grammar = self.solver.mkGrammar([], [self.start])
+                var grammar = self.tm.mkGrammar([], [self.start])
                 grammar.addRule(self.start, self.truth)
                 self.reused = grammar^
         else:
@@ -220,7 +220,7 @@ struct PublicControl(Control):
                     checksum += Int(child.getRule().value)
             return checksum
         else:
-            var grammar = self.reused.value() if self.reused else self.solver.mkGrammar([], [self.start])
+            var grammar = self.reused.value() if self.reused else self.tm.mkGrammar([], [self.start])
             if self.mode != "grammar-empty" and self.mode != "grammar-reuse":
                 grammar.addRule(self.start, self.truth)
             var copied = grammar
@@ -321,7 +321,7 @@ struct RawControl(Control):
                 var empty = List[Cvc5Term]()
                 var starts = List[Cvc5Term]()
                 starts.append(self.start)
-                var grammar = self.api[].cvc5_mk_grammar(self.solver, 0, empty.unsafe_ptr(), 1, starts.unsafe_ptr())
+                var grammar = self.api[].cvc5_mk_grammar(self.tm, 0, empty.unsafe_ptr(), 1, starts.unsafe_ptr())
                 self.api[].cvc5_grammar_add_rule(grammar, self.start, self.truth)
                 self.reused = grammar
         else:
@@ -454,7 +454,7 @@ struct RawControl(Control):
             var empty = List[Cvc5Term]()
             var starts = List[Cvc5Term]()
             starts.append(self.start)
-            var grammar = self.api[].cvc5_grammar_copy(self.reused.value()) if self.reused else self.api[].cvc5_mk_grammar(self.solver, 0, empty.unsafe_ptr(), 1, starts.unsafe_ptr())
+            var grammar = self.api[].cvc5_grammar_copy(self.reused.value()) if self.reused else self.api[].cvc5_mk_grammar(self.tm, 0, empty.unsafe_ptr(), 1, starts.unsafe_ptr())
             if self.mode != "grammar-empty" and self.mode != "grammar-reuse":
                 self.api[].cvc5_grammar_add_rule(grammar, self.start, self.truth)
             var copied = self.api[].cvc5_grammar_copy(grammar)

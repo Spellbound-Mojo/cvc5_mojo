@@ -145,7 +145,7 @@ def buffers() raises:
             try:
                 _ = to_string(encoded.unsafe_ptr().unsafe_origin_cast[MutUntrackedOrigin]())
             except e:
-                caught = "Cannot construct a String from invalid UTF-8 data" in String(e)
+                caught = String(e) == String("invalid UTF-8 at byte index ", prefix)
             finally:
                 _ = encoded^  # Keep explicitly untracked input alive through validation.
             assert_true(caught, "invalid UTF-8 must raise instead of being copied unchecked")

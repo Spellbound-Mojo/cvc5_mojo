@@ -113,7 +113,7 @@ def test_grammar_outlives_solver_and_term_manager() raises:
     solver.setOption("sygus", "true")
     var b = tm.getBooleanSort()
     var start = tm.mkVar(b)
-    var g = solver.mkGrammar([], [start])
+    var g = tm.mkGrammar([], [start])
     g.addRule(start, tm.mkBoolean(False))
     _ = solver^
     _ = tm^

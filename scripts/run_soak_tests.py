@@ -106,7 +106,7 @@ def fingerprint(paths):
 def build_workload(folder, route, source='tests/soak/workloads.mojo', *,
                    optimization=3, assertions=True, defines=(), extra_inputs=()):
     """Build a checked workload against cached dependencies; never fetch."""
-    required = [config.APN_PACKAGE_DIR / 'apn_mojo.mojoc', config.BINARY_DIR / 'lib/libcvc5.so',
+    required = [*config.apn_inputs(), config.BINARY_DIR / 'lib/libcvc5.so',
                 config.BINARY_DIR / 'lib/libcvc5parser.so']
     for path in required:
         if not path.is_file():

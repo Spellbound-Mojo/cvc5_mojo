@@ -21,7 +21,7 @@ def test_is_null() raises:
     var boolean = tm.getBooleanSort()
     var start = tm.mkVar(boolean)
     var nts = tm.mkVar(boolean)
-    var g = solver.mkGrammar([nts], [start])
+    var g = tm.mkGrammar([nts], [start])
     assert_false(g.isNull())
 
 
@@ -32,7 +32,7 @@ def test_to_string() raises:
     var boolean = tm.getBooleanSort()
     var start = tm.mkVar(boolean)
     var nts = tm.mkVar(boolean)
-    var g = solver.mkGrammar([nts], [start])
+    var g = tm.mkGrammar([nts], [start])
     g.addRule(start, tm.mkBoolean(False))
     _ = String(g)
 
@@ -45,7 +45,7 @@ def test_add_rule() raises:
     var integer = tm.getIntegerSort()
     var start = tm.mkVar(boolean)
     var nts = tm.mkVar(boolean)
-    var g = solver.mkGrammar([], [start])
+    var g = tm.mkGrammar([], [start])
     g.addRule(start, tm.mkBoolean(False))
     var _raised1 = False
     try:
@@ -76,7 +76,7 @@ def test_add_rules() raises:
     var integer = tm.getIntegerSort()
     var start = tm.mkVar(boolean)
     var nts = tm.mkVar(boolean)
-    var g = solver.mkGrammar([], [start])
+    var g = tm.mkGrammar([], [start])
     g.addRules(start, [tm.mkBoolean(False)])
     var _raised1 = False
     try:
@@ -106,7 +106,7 @@ def test_add_any_constant() raises:
     var boolean = tm.getBooleanSort()
     var start = tm.mkVar(boolean)
     var nts = tm.mkVar(boolean)
-    var g = solver.mkGrammar([], [start])
+    var g = tm.mkGrammar([], [start])
     g.addAnyConstant(start)
     g.addAnyConstant(start)
     var _raised1 = False
@@ -132,8 +132,8 @@ def test_add_any_variable() raises:
     var x = tm.mkVar(boolean)
     var start = tm.mkVar(boolean)
     var nts = tm.mkVar(boolean)
-    var g1 = solver.mkGrammar([x], [start])
-    var g2 = solver.mkGrammar([], [start])
+    var g1 = tm.mkGrammar([x], [start])
+    var g2 = tm.mkGrammar([], [start])
     g1.addAnyVariable(start)
     g1.addAnyVariable(start)
     g2.addAnyVariable(start)

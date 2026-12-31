@@ -8,7 +8,7 @@ src/cvc5_mojo/_c/ffi.mojo) contain names, enum values and documentation
 derived from cvc5, which is copyright (C) 2009-2026 by its authors and
 contributors and is distributed under the modified BSD (BSD-3-Clause) license.
 
-Binary packages built from recipes/cvc5_mojo bundle the official cvc5
+Binary packages built from recipe/recipe.yaml bundle the official cvc5
 shared libraries, which include or link:
   - cvc5: BSD-3-Clause
   - MiniSat and CaDiCaL: MIT

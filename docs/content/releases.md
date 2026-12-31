@@ -1,5 +1,24 @@
 # Release notes
 
+## 1.5.0.0 (unreleased)
+
+This upgrade pairs [cvc5 1.5.0](https://github.com/cvc5/cvc5/releases/tag/cvc5-1.5.0)
+with Mojo 1.3.0 and APN Mojo 1.0.3. Use the [checkout instructions](start/installation.md#work-from-a-checkout)
+while the native builds are being tested for Mojo Forge.
+
+- Construct `Solver(tm)` and `SymbolManager(tm)` with a `TermManager`.
+  Use the manager for term, sort, operator, datatype and skolem construction.
+- Replace `solver.mkGrammar(vars, symbols)` with `tm.mkGrammar(vars, symbols)`.
+  Solvers using the same manager can share the grammar.
+- Register a [`Terminator`](reference/terminator.md) with `solver.setTerminator`
+  to interrupt queries. Call `solver.setTerminator(None)` to disconnect it.
+- Inspect proof annotations with `Proof.getAnnotationId` and format individual
+  arguments with `Proof.getArgumentToString`. The new enum is `AnnotationId`.
+- Rebuild code using enums. Values changed and `Kind.EQ_RANGE` was removed.
+  The new `Kind.STAR_CONTAINS` needs a cvc5 build with Normaliz support.
+- The raw layer uses the UTF-32 string entry points and `Cvc5OptionInfo.category`.
+  Its grammar constructor now takes a term manager.
+
 ## 1.4.1.1 — 2026-10-25
 
 This source release targets **Mojo 1.2.0** and **APN Mojo 1.0.2**, with

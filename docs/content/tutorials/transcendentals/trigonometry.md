@@ -40,7 +40,7 @@ interval.
 <!-- example: docs/examples/sine_phase.mojo -->
 
 This is the mathematical problem used in cvc5's
-[upstream transcendental example](https://github.com/cvc5/cvc5/blob/cvc5-1.4.1/examples/api/python/transcendentals.py),
+[upstream transcendental example](https://github.com/cvc5/cvc5/blob/cvc5-1.5.0/examples/api/python/transcendentals.py),
 expressed through the current Mojo constructors. Its output is independently
 explained by the sign of sine and the sign of a square.
 

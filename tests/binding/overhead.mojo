@@ -231,7 +231,7 @@ def step[raw: Bool, mode: Int](tm: TermManager, solver: Solver, inputs: List[Ter
         return Int(value == fraction)
     comptime if mode == 23:
         comptime if raw:
-            var t = api[].cvc5_mk_bv_uint64(tm._handle(), 64, UInt64.MAX)
+            var t = api[].cvc5_mk_bv_uint64(tm._handle(), 64, UInt64.max)
             var result = Int(api[].cvc5_term_is_bv_value(t))
             api[].cvc5_term_release(t)
             return result
@@ -262,7 +262,7 @@ def execute[raw: Bool, mode: Int](count: Int, warmup: Int, maps: String) raises:
         fraction = Rational(number, Integer(7))
         integer = tm.mkReal(decimal + "/7")
     elif mode == 23:
-        number = Integer(UInt64.MAX)
+        number = Integer(UInt64.max)
     var expression = tm.mkTerm(Kind.ADD, inputs)
     comptime if mode == 14:
         for i in range(32):
